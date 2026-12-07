@@ -1,21 +1,20 @@
 #!/usr/bin/node
 
-
 /* Dark & Light Mode */
 
 const htmlElement = document.documentElement;
 const themeButton = document.querySelector('#theme-toggle');
 
-// Load saved theme
+/* Load the saved theme */
 const savedTheme = localStorage.getItem('theme');
 
-// Set initial theme
+/* Set the initial theme */
 const currentTheme =
     savedTheme === 'dark' ? 'dark' : 'light';
 
 htmlElement.setAttribute('data-theme', currentTheme);
 
-// Update button appearance
+/* Update appearance with the button */
 function updateThemeButton() {
 
     if (!themeButton) {
@@ -32,7 +31,7 @@ function updateThemeButton() {
     themeButton.setAttribute('aria-pressed', isDark);
 }
 
-// Change theme when clicked
+/* Change theme when clicked */
 if (themeButton) {
 
     themeButton.addEventListener('click', function () {
@@ -51,5 +50,4 @@ if (themeButton) {
 
 }
 
-// Initialise button
 updateThemeButton();

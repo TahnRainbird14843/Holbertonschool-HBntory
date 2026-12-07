@@ -30,29 +30,6 @@
                 <input id="message" placeholder="Enter a message">
                 <button onclick="sendMessage()">Send</button>
 
-                <script>
-                    const socket = new WebSocket(
-                        `ws://${location.host}/chat`
-                    );
-
-                    const messages = document.getElementById('messages');
-
-                    socket.onmessage = (event) => {
-                        const p = document.createElement('p');
-                        p.textContent = event.data;
-                        messages.appendChild(p);
-                    };
-
-                    function sendMessage() {
-                        const input = document.getElementById('message');
-
-                        if (socket.readyState === WebSocket.OPEN && input.value.trim()) {
-                            socket.send(input.value.trim());
-                            input.value = '';
-                        }
-                    }
-                </script>
-
 
                 <!-- Nav Button -->
                 <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
@@ -86,6 +63,7 @@
     <!-- JavaScript -->
     <script src="../stylesheets/scripts/nav.js" defer></script>
     <script src="../stylesheets/scripts/theme.js" defer></script>
+    <script src="../stylesheets/scripts/message.js" defer></script>
 </body>
 
 </html>
