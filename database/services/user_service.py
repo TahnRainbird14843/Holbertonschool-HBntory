@@ -29,6 +29,29 @@ class UserService:
                 .first()
         )
 
+    @staticmethod
+    def assign_branch(
+            user,
+            branch_id
+    ):
+        if user is None:
+            raise ValueError(
+                    "User not found."
+            )
+        user.branch_id = branch_id
+        return user
+
+    @staticmethod
+    def change_password(
+            user,
+            password_hash
+    ):
+        if user is None:
+            raise ValueError(
+                    "User not found."
+            )
+            user.password_hash = password_hash
+            return user
 
     @staticmenthod
     def soft_delete_user(user):
