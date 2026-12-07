@@ -1,5 +1,7 @@
 #!/usr/bin/node
 
+/* NAV dropdown*/
+
 const navigationButton = document.querySelector('.navigation__button');
 const navigationMenu = document.querySelector('.nav-list');
 

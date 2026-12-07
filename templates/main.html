@@ -14,16 +14,58 @@
             <div class="company-name">
                 <a href="#home">HBntory</a>
             </div>
+            <div class="navigation-controls">
 
-            <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
-                aria-label="Toggle navigation">
-                &#9776;
-            </button>
+                <!-- Light and dark mode -->
 
+                <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
+                    aria-pressed="false">
+                    <span class="toggle__slider"></span>
+                </button>
+
+                <div id="messages"></div>
+
+                <!-- Message Bar -->
+
+                <input id="message" placeholder="Enter a message">
+                <button onclick="sendMessage()">Send</button>
+
+                <script>
+                    const socket = new WebSocket(
+                        `ws://${location.host}/chat`
+                    );
+
+                    const messages = document.getElementById('messages');
+
+                    socket.onmessage = (event) => {
+                        const p = document.createElement('p');
+                        p.textContent = event.data;
+                        messages.appendChild(p);
+                    };
+
+                    function sendMessage() {
+                        const input = document.getElementById('message');
+
+                        if (socket.readyState === WebSocket.OPEN && input.value.trim()) {
+                            socket.send(input.value.trim());
+                            input.value = '';
+                        }
+                    }
+                </script>
+
+
+                <!-- Nav Button -->
+                <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
+                    aria-label="Toggle navigation">
+                    &#9776;
+                </button>
+            </div>
+
+            <!-- Nav Drop down list-->
             <ul class="nav-list">
                 <li class="nav"><a href="#home">Home</a></li>
                 <li class="nav"><a href="./products.html">Products</a></li>
-                <li class="nav"><a href="./about.html">About us</a></li>
+                <li class="nav"><a href="./index.html">Chat with us</a></li>
                 <li class="nav"><a href="./login.html">Login</a></li>
                 </li>
             </ul>
@@ -32,14 +74,18 @@
 
     <!-- Main -->
     <main>
+        <h1>Heading</h1>
+        <p>custom paragraph</p>
 
     </main>
 
     <!-- Footer -->
     <footer>
+        <address>this is a made up place, 1234</address>
     </footer>
     <!-- JavaScript -->
-    <script src="../stylesheets/scripts/nav.js"></script>
+    <script src="../stylesheets/scripts/nav.js" defer></script>
+    <script src="../stylesheets/scripts/theme.js" defer></script>
 </body>
 
 </html>

@@ -1,10 +1,57 @@
 <!DOCTYPE html>
 <html>
-    <body>
-        <form method="POST", action="\login">
+
+<head>
+    <title>HBntory - Login</title>
+    <link rel="stylesheet" href="../stylesheets/style.css" type="text/css">
+    <link rel="icon" href="../stylesheets/Media/HB.jpg" type="jpg" sizes="32x32">
+</head>
+
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="company-name">
+                <a href="#home">HBntory</a>
+            </div>
+            <div class="navigation-controls">
+
+
+                <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
+                    aria-pressed="false">
+                    <span class="toggle__slider"></span>
+                </button>
+
+
+                <!-- Nav Button -->
+                <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
+                    aria-label="Toggle navigation">
+                    &#9776;
+                </button>
+            </div>
+
+            <!-- Nav Drop down list-->
+            <ul class="nav-list">
+                <li class="nav"><a href="./main.html">Home</a></li>
+                <li class="nav"><a href="./products.html">Products</a></li>
+                <li class="nav"><a href="./about.html">About us</a></li>
+                <li class="nav"><a href="./login.html">Login</a></li>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Login</h1>
+
+
+        <form method="POST" , action="\login">
             Username: <input name="username" type="text"></input><br>
             Password: <input name="password" type="text"></input><br>
             <button type="submit">Login</button>
         </form>
-    </body>
+        <script src="../stylesheets/scripts/nav.js" defer></script>
+        <script src="../stylesheets/scripts/theme.js" defer></script>
+    </main>
+</body>
+
 </html>
