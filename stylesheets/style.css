@@ -1,0 +1,50 @@
+/*root styling*/
+:root {
+--color-primary: ;
+--color-white: white;
+--color-red: red;
+--color-charcol: #222;
+}
+/* Remove browser spacing */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Navigation bar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background-color: var(--color-charcol);
+    padding: 20px 40px;
+}
+
+/* Company name */
+.company-name a {
+    color: var(--color-white);
+    font-size: 26px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Navigation list */
+.nav-list {
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+
+/* Navigation links */
+.nav-list a {
+    color: var(--color-white);
+    text-decoration: none;
+    font-size: 16px;
+}
+
+/* Hover effect */
+.nav-list a:hover {
+    color: var(--color-red);
+}
