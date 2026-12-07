@@ -40,6 +40,11 @@ def initialize_database():
             quantity=15
     )
 
+    db.add_all([
+        stock_1,
+        stock_2
+    ])
+
     db.commit()
 
     print("Database initialized successfully")
