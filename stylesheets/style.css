@@ -17,6 +17,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    position: relative;
 
     background-color: var(--color-charcol);
     padding: 20px 40px;
@@ -30,21 +31,44 @@
     text-decoration: none;
 }
 
-/* Navigation list */
-.nav-list {
-    display: flex;
-    list-style: none;
-    gap: 30px;
+/* Navigation button */
+.navigation__button {
+    background: none;
+    border: none;
+    color: var(--color-white);
+    font-size: 28px;
+    cursor: pointer;
 }
 
 /* Navigation links */
 .nav-list a {
+    display: block;
     color: var(--color-white);
     text-decoration: none;
     font-size: 16px;
+    padding: 12px 20px;
 }
 
 /* Hover effect */
 .nav-list a:hover {
     color: var(--color-red);
+}
+
+/* Navigation list */
+.nav-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+
+    background-color: var(--color-charcol);
+    list-style: none;
+    width: 200px;
+    padding: 10px 0;
+    z-index: 100;
+}
+
+/* Show dropdown */
+.nav-list.active {
+    display: block;
 }
