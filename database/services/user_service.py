@@ -1,10 +1,40 @@
+from models.user import User
+
+
 class UserService:
+
+    @staticmethod
+    def create_user(
+            username,
+            password_hash,
+            role,
+            branch_id=None
+    ):
+        return User(
+                username=username
+                password_hash=password_hash,
+                role=role,
+                branch_id=branch_id
+        )
+
+    @staticmethod
+    def get_all_users(db):
+        return db.query(User).all()
+
+    @staticmethod
+    def get_user_by_id(db, user_id):
+        return (
+                db.query(User)
+                .filter_by(id=user_id)
+                .first()
+        )
+
 
     @staticmenthod
     def soft_delete_user(user):
-        id user is None:
+        if user is None:
             raise ValueError(
-                    "User does not ecist."
+                    "User does not exist."
             )
         user.is_deleted = True
         return user
@@ -18,3 +48,12 @@ class UserService:
             )
             user.is_deleted = False
             return user
+
+
+    @static method
+    def get_active_users(db):
+        return(
+                db.query(User)
+                .filter_by(is_deleted=False)
+                .all()
+        )
