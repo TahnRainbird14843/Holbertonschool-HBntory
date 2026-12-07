@@ -3,8 +3,11 @@ import jwt
 from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
+import os
 
-app = Flask("HBntory")
+template_dir = os.path.abspath('../templates')
+
+app = Flask("HBntory", template_folder=template_dir)
 
 app.config['JWT_SECRET_KEY'] = 'secret_key'
 
