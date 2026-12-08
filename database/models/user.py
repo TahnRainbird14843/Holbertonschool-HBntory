@@ -6,7 +6,7 @@ from sqlalchemy import (
         ForeignKey
 )
 from sqlalchemy.orm import relationship
-from database import Base
+from database.database import Base
 
 
 class User(Base):
