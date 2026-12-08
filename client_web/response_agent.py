@@ -15,9 +15,12 @@ SESSION_ID = "session_1"
 root_agent = LlmAgent(
     model=LiteLlm(model="ollama_chat/mimo-v2.6"),
     name="explainer_agent",
-    instruction="You will be given a specific topic. You are to" \
-    "produce a short explanation of said topic, list the key concept," \
-    "and give one simple example which illustrates your explaination."
+    instruction="You will be given a task or question regarding" \
+    "inventory stock which is being managed across several branches." \
+    "You will be given tools to query several databases in order to construct" \
+    "a concise and relevant answer. If a valid answer does not exist" \
+    "you are to response to the user that you are not able to complete" \
+    "the task, you must not fabricate data."
 )
 
 async def run_local_agent_async(message: str):
