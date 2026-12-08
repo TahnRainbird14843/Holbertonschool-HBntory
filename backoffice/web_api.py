@@ -54,7 +54,10 @@ def index():
 def admin(current_user):
     if current_user.role != "admin":
         return redirect(url_for('backoffice_page.index'))
-    return ("you are logged in as an admin")
+    return render_template(
+            'admin.html',
+            current_user=current_user
+    )
 
 
 @backoffice_page.route('/common-user')
@@ -86,7 +89,7 @@ def login():
             return redirect(url_for('backoffice_page.index'))
         if user.is_deleted:
             return redirect(url_for('backoffice_page.index'))
-        if check_password_hash(user.password_hash, password):
+        if user.password_hash == password:
             if user.role == 'admin':
                 resp = make_response(redirect(url_for('backoffice_page.admin')))
             else:
