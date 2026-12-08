@@ -1,6 +1,9 @@
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
+<<<<<<< HEAD
 
+=======
+>>>>>>> d110f26 (small import fixes and created ai agent responses within the webpage)
 from database.database import Base
 
 
