@@ -1,10 +1,9 @@
-import sys
-#from agent import run_local_agent_async
 from flask_sock import Sock
 from flask import render_template, Blueprint
 import asyncio
+from response_agent import run_local_agent_async
 
-end_user_page = Blueprint('end_user_page', 'HBntory', template_folder='../templates')
+end_user_page = Blueprint('end_user_page', 'HBntory')
 sock = Sock(end_user_page)
 clients = set()
 
@@ -22,8 +21,8 @@ def chat(ws):
             if message is None:
                 break
 
-            #response = asyncio.run(run_local_agent_async(message))
+            response = asyncio.run(run_local_agent_async(message))
 
-            ws.send(message)
+            ws.send(response)
     finally:
         ws.close()

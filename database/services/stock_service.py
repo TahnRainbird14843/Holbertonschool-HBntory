@@ -1,4 +1,4 @@
-from services.validation_service import ValidationService
+from database.services.validation_service import ValidationService
 
 
 class StockService:

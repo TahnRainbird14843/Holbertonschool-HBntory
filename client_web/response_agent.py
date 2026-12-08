@@ -1,8 +1,5 @@
-#!/usr/bin/python3
-
 import asyncio
 import sys
-from importlib import import_module
 import google.genai.types as types
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
