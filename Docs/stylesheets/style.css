@@ -55,6 +55,10 @@ body {
     min-height: 100vh;
 }
 
+/* START-Test chatbot */
+
+/* END-Test chatbot */
+
 /* Navigation bar */
 .navbar {
     display: flex;
