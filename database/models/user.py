@@ -1,9 +1,12 @@
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 =======
 >>>>>>> d110f26 (small import fixes and created ai agent responses within the webpage)
+=======
+>>>>>>> origin
 from database.database import Base
 
 
