@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>HBntory</title>
+    <link rel="stylesheet" href="../Docs/stylesheets/style.css" type="text/css">
+    <link rel="icon" href="../Docs/Media/HB.jpg" type="jpg" sizes="32x32">
+</head>
+
+
+<body>
+
+    <header class="admin-header">
+        <span class="admin-brand">HBntory</span>
+
+        <nav class="admin-nav" aria-label="Main">
+            <a>Admin</a>
+            <a>Log out</a>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+
+        <section class="admin-heading">
+            <h1>Admin Dashboard</h1>
+            <p>Manage users and branch assignments.</p>
+        </section>
+
+        <dl class="admin-stats">
+            <div>
+                <dt>Total users</dt>
+                <dd id="total-users">0</dd>
+            </div>
+            <div>
+                <dt>Active users</dt>
+                <dd id="active-users">0</dd>
+            </div>
+            <div>
+                <dt>Deactivated users</dt>
+                <dd id="deleted-users">0</dd>
+            </div>
+        </dl>
+
+        <!-- Create user -->
+        <section class="admin-section">
+            <h2 id="create-heading">Create common user</h2>
+
+            <form class="admin-form" id="create-user-form">
+
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" maxlength="50" autocomplete="off" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" minlength="8" autocomplete="new-password" required>
+                    <small>At least 8 characters.</small>
+                </div>
+
+                <div class="field">
+                    <label>Branch</label>
+                    <select id="branch">
+                        <option value="">Unassigned</option>
+                    </select>
+                </div>
+
+                <button type="submit">Create user</button>
+
+            </form>
+        </section>
+
+        <!-- User list -->
+        <section class="admin-section" aria-labelledby="users-heading">
+
+            <h2 id="users-heading">Users</h2>
+
+            <input type="search" id="search-user" class="admin-search" placeholder="Search by username"
+                aria-label="Search by username">
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Username</th>
+                            <th scope="col">Branch</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="users-table">
+                        <tr>
+                            <td colspan="5">Loading users…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="../Docs/scripts/admin.js"></script>
+</body>
+
+</html>

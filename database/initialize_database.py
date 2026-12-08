@@ -1,54 +1,43 @@
-from database import SessionLocal
-from models.branch import Branch
-from models.user import User
-from models.stock import Stock
+import os
+
+from werkzeug.security import generate_password_hash
+
+from database.database import SessionLocal
+from database.models.branch import Branch
+from database.models.user import User
+from database.models.stock import Stock
 
 
 def initialize_database():
     db = SessionLocal()
+    try:
+        if db.query(User).filter_by(username="admin").first():
+            print("Database already initialised")
+            return
 
-    canberra = Branch(name="Canberra")
+        canberra = Branch(name="Canberra")
+        melbourne = Branch(name="Melbourne")
+        db.add_all([canberra, melbourne])
+        db.commit()
 
-    melbourne = Branch(name="Melbourne")
-
-    db.add_all([
-        canberra,
-        melbourne
-    ])
-
-    db.commit()
-
-    admin = User(
+        admin_password = os.environ.get("ADMIN_PASSWORD", "ChangeMe123!")
+        db.add(User(
             username="admin",
-            password_hash="password",
+            password_hash=generate_password_hash(admin_password),
             role="admin",
-            branch_id=None
-    )
+            branch_id=None,
+            is_deleted=False
+        ))
 
-    db.add(admin)
-    db.commit()
+        db.add_all([
+            Stock(branch_id=canberra.id, product_id="P1001", quantity=20),
+            Stock(branch_id=melbourne.id, product_id="P1001", quantity=15),
+        ])
+        db.commit()
 
-    stock_1 = Stock(
-            branch_id=canberra.id,
-            product_id="P1001",
-            quantity=20
-    )
-
-    stock_2 = Stock(
-            branch_id=melbourne.id,
-            product_id="P1001",
-            quantity=15
-    )
-
-    db.add_all([
-        stock_1,
-        stock_2
-    ])
-
-    db.commit()
-
-    print("Database initialized successfully")
-
+        print("Database initialized successfully")
+    finally:
+        db.close()
 
 
 if __name__ == "__main__":
