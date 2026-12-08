@@ -1,0 +1,156 @@
+/*root styling*/
+:root {
+--color-primary: #3b82f6;
+--color-white: #ffffff;
+--color-red: #ef4444;
+--color-charcol: #222;
+--color-light-grey: #90A1B9;
+
+--font-family-base: Arial, sans-serif;
+
+--background-color: #f4f6f9;
+--text-color: #222222;
+
+--navbar-background: #222222;
+--navbar-text: #ffffff;
+
+--dropdown-background: #292929;
+--dropdown-text: #ffffff;
+
+color-scheme: light;
+}
+
+/* dark mode */
+html[data-theme="dark"] {
+    --background-color: #181818;
+    --text-color: #f5f5f5;
+    --navbar-background: #111111;
+    --navbar-text: #ffffff;
+    --dropdown-background: #292929;
+    --dropdown-text: #ffffff;
+
+    color-scheme: dark;
+}
+html[data-theme="dark"] .theme__button {
+    background-color: #3b82f6;
+}
+
+html[data-theme="dark"] .toggle__slider {
+    transform: translateX(27px);
+}
+
+/* Remove browser spacing */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* main page */
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: var(--font-family-base);
+    min-height: 100vh;
+}
+
+/* Navigation bar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+
+    background-color: var(--navbar-background);
+    padding: 20px 40px;
+}
+
+/* Company name */
+.company-name a {
+    color: var(--navbar-text);
+    font-size: 26px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Navigation button */
+.navigation__button,
+.theme__button {
+    background: none;
+    border: none;
+    color: var(--navbar-text);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 8px;
+}
+.navigation__button {
+    font-size: 28px;
+}
+
+/* light and dark button*/
+.theme__button {
+    position: relative;
+    width: 55px;
+    height: 28px;
+    background-color: #90A1B9;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.toggle__slider {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+
+    width: 22px;
+    height: 22px;
+    background-color: #ffffff;
+    border-radius: 50%;
+
+    transition: transform 0.3s ease;
+}
+
+.theme__button:hover,
+.navigation__button:hover {
+    color: var(--color-red);
+}
+
+.theme__button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+/* Navigation list */
+.nav-list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+
+    background-color: var(--dropdown-background);
+    list-style: none;
+    width: 200px;
+    padding: 10px 0;
+    z-index: 100;
+}
+
+.nav-list.active {
+    display: block;
+}
+
+/* Navigation links */
+.nav-list a {
+    display: block;
+    color: var(--dropdown-text);
+    text-decoration: none;
+    font-size: 16px;
+    padding: 12px 20px;
+}
+
+/* Hover effect */
+.nav-list a:hover {
+    color: var(--color-red);
+}
