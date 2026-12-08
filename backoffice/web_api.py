@@ -59,6 +59,16 @@ def admin(current_user):
             current_user=current_user
     )
 
+@backoffice_page.route('/users')
+@token_required
+def users(current_user):
+    return "Users page"
+
+@backoffice_page.route('/branches')
+@token_required
+def branches(current_user):
+    return "Branches page"
+
 
 @backoffice_page.route('/common-user')
 @token_required
