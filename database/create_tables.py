@@ -1,7 +1,7 @@
-from database import engine, Base
-from models.branch import Branch
-from models.user import User
-from models.stock import Stock
+from database.database import engine, Base
+from database.models.branch import Branch
+from database.models.user import User
+from database.models.stock import Stock
 
 Base.metadata.create_all(bind=engine)
 

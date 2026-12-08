@@ -3,7 +3,7 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import sessionmaker
 
 
-DATABASE_URL = "sqlite:///inventory.db"
+DATABASE_URL = "sqlite:///database/inventory.db"
 
 engine = create_engine(DATABASE_URL)
 
