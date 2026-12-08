@@ -4,15 +4,17 @@ from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 import os
+from backoffice.common_user_routes import common_user_bp
+from database.database import SessionLocal
+from database.models.user import User
+
 
 template_dir = os.path.abspath('../templates')
 backoffice_page = Blueprint('backoffice_page', "HBntory", template_folder=template_dir)
+backoffice_page.register_blueprint(common_user_bp)
 JWT_SECRET_KEY = 'secret key'
 
-users = {
-    "user": {"username": "user", "password": generate_password_hash("password"), "role": "user"},
-    "admin": {"username": "admin", "password": generate_password_hash("password"), "role": "admin"}
-}
+
 
 def token_required(f):
     @wraps(f)
@@ -24,7 +26,16 @@ def token_required(f):
 
         try:
             data = jwt.decode(token, JWT_SECRET_KEY, algorithms=['HS256'])
-            current_user = users[data["username"]]
+            db = SessionLocal()
+            current_user = (
+                    db.query(User)
+                    .filter_by(username=data["username"]).first()
+            )
+            if (
+                current_user is None
+                or current_user.is_deleted
+            ):
+                return redirect(url_for('backoffice_page.index'))
         except:
             return redirect(url_for('backoffice_page.index'))
 
@@ -41,7 +52,7 @@ def index():
 @backoffice_page.route('/admin')
 @token_required
 def admin(current_user):
-    if current_user['username'] != "admin":
+    if current_user.role != "admin":
         return redirect(url_for('backoffice_page.index'))
     return ("you are logged in as an admin")
 
@@ -49,7 +60,7 @@ def admin(current_user):
 @backoffice_page.route('/common-user')
 @token_required
 def user(current_user):
-    if current_user['username'] != "user":
+    if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
     return ("you are logged in as a common user")
 
@@ -62,18 +73,36 @@ def login():
         username = request.form["username"]
         password = request.form["password"]
 
-        if username == "admin" and check_password_hash(users["admin"]["password"], password):
-            resp = make_response(redirect(url_for("backoffice_page.admin")))
-            token = jwt.encode({'username': username, 'exp': datetime.now(timezone.utc) + timedelta(minutes=1)},
-                               JWT_SECRET_KEY, algorithm='HS256')
+        db = SessionLocal()
+
+        user = (
+                db.query(User)
+                .filter_by(
+                    username=username
+                ).first()
+            )
+
+        if user is None:
+            return redirect(url_for('backoffice_page.index'))
+        if user.is_deleted:
+            return redirect(url_for('backoffice_page.index'))
+        if check_password_hash(user.password_hash, password):
+            if user.role == 'admin':
+                resp = make_response(redirect(url_for('backoffice_page.admin')))
+            else:
+                resp = make_response(redirect(url_for('backoffice_page.user')))
+            token = jwt.encode(
+                {
+                    'username':user.username,
+                    'role': user.role,
+                    'exp': (
+                        datetime.now(timezone.utc)
+                        +timedelta(minutes=60)
+                    )
+                },
+                JWT_SECRET_KEY,
+                algorithm='HS256'
+            )
             resp.set_cookie('jwt_token', token)
             return resp
-
-        elif username == "user" and check_password_hash(users["user"]["password"], password):
-            resp = make_response(redirect(url_for("backoffice_page.user")))
-            token = jwt.encode({'username': username, 'exp': datetime.now(timezone.utc) + timedelta(minutes=1)},
-                                JWT_SECRET_KEY, algorithm='HS256')
-            resp.set_cookie('jwt_token', token)
-            return resp
-
-    return redirect(url_for("backoffice_page.index"))
+    return redirect(url_for('backoffice_page.index'))
