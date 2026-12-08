@@ -4,9 +4,12 @@ from datetime import datetime, timezone, timedelta
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 import os
+from backoffice.common_user_routes import common_user_bp
+
 
 template_dir = os.path.abspath('../templates')
 backoffice_page = Blueprint('backoffice_page', "HBntory", template_folder=template_dir)
+backoffice_page.register_blueprint(common_user_bp)
 JWT_SECRET_KEY = 'secret key'
 
 users = {
