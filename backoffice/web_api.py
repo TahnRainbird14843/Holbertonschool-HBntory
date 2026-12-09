@@ -46,7 +46,7 @@ def token_required(f):
 
 @backoffice_page.route('/')
 def index():
-    return render_template("login.html", error=request.args.get("error"))
+    return render_template("login.html")
 
 
 @backoffice_page.route('/admin')
@@ -80,59 +80,12 @@ def user(current_user):
 
 @backoffice_page.route('/login', methods=["POST", "GET"])
 def login():
-    if request.method != "POST":
-        return redirect(url_for("backoffice_page.index"))
 
-    username = request.form.get("username", "").strip()
-    password = request.form.get("password", "")
+    if request.method == "POST":
 
-    db = SessionLocal()
-    try:
-        user = db.query(User).filter_by(username=username).first()
+        username = request.form["username"]
+        password = request.form["password"]
 
-<<<<<<< HEAD
-        # Same response for unknown user, deactivated user and wrong
-        # password, so the login form doesn't reveal which usernames exist.
-        if (user is None
-                or user.is_deleted
-                or not check_password_hash(user.password_hash, password)):
-            return redirect(url_for("backoffice_page.index", error=1))
-
-        if user.role == "admin":
-            target = "admin.admin_page"
-        else:
-            target = "backoffice_page.user"
-
-        token = jwt.encode(
-            {
-                "user_id": user.id,
-                "username": user.username,
-                "role": user.role,
-                "exp": datetime.now(timezone.utc) + TOKEN_LIFETIME,
-            },
-            JWT_SECRET_KEY,
-            algorithm="HS256",
-        )
-
-        resp = make_response(redirect(url_for(target)))
-        resp.set_cookie(
-            "jwt_token",
-            token,
-            httponly=True,
-            samesite="Lax",
-            max_age=int(TOKEN_LIFETIME.total_seconds()),
-        )
-        return resp
-    finally:
-        db.close()
-
-
-@backoffice_page.route("/logout")
-def logout():
-    resp = make_response(redirect(url_for("backoffice_page.index")))
-    resp.delete_cookie("jwt_token")
-    return resp
-=======
         db = SessionLocal()
 
         user = (
@@ -166,4 +119,3 @@ def logout():
             resp.set_cookie('jwt_token', token)
             return resp
     return redirect(url_for('backoffice_page.index'))
->>>>>>> origin
