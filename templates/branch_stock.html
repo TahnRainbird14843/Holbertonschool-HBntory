@@ -1,14 +1,57 @@
-<h1>Branch Stock</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>HBntory - Branch Stock</title>
+    <link rel="stylesheet" href="/scripts/style.css" type="text/css">
+</head>
+<body data-branch="{{ branch.name }}">
+<header class="admin-header">
+    <div class="admin-brand">HBntory</div>
+    <nav class="admin-nav">
+        <a href="{{ url_for('backoffice_page.user') }}">Dashboard</a>
+    </nav>
+</header>
 
-<p>Welcome {{ current_user.username }}</p>
+<main class="admin-container">
+    <section class="admin-heading">
+        <h1>Stock for {{ branch.name }}</h1>
+        <p>Branch: <strong>{{ branch.name }}</strong> &middot; {{ current_user.username }}.
+           You can only view and change stock for this branch.</p>
+    </section>
 
-<ul>
-    {% for item in stock %}
-        <li>
-            Product {{ item.product_id }}
-            Quantity: {{ item.quantity }}
-        </li>
-    {% endfor %}
-</ul>
+    <p id="msg" class="admin-message" role="status"></p>
 
-<a href="/common-user">Back</a>
+    <section class="admin-section">
+        <h2>Add / remove stock</h2>
+        <div class="admin-form">
+            <div class="field">
+                <label for="product">Product ID</label>
+                <input id="product" placeholder="e.g. P1001">
+            </div>
+            <div class="field">
+                <label for="amount">Amount</label>
+                <input id="amount" type="number" min="1" step="1" value="1">
+            </div>
+            <div class="user-actions">
+                <button type="button" id="add-btn">Add</button>
+                <button type="button" id="remove-btn" class="danger">Remove</button>
+                <button type="button" id="check-btn">Check quantity</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-section">
+        <h2>Products in stock</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Product ID</th><th>Quantity</th></tr></thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="/scripts/common_stock.js" defer></script>
+</body>
+</html>

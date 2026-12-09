@@ -1,10 +1,10 @@
 from flask import Blueprint, redirect, url_for, render_template, request, make_response
 import jwt
 from datetime import datetime, timezone, timedelta
-from werkzeug.security import generate_password_hash, check_password_hash
-from functools import wraps
 import os
+from backoffice.auth import token_required
 from backoffice.common_user_routes import common_user_bp
+from config import JWT_SECRET_KEY
 from database.database import SessionLocal
 from database.models.user import User
 from database.models.stock import Stock
@@ -15,36 +15,6 @@ from database.services.user_service import UserService
 template_dir = os.path.abspath('../templates')
 backoffice_page = Blueprint('backoffice_page', "HBntory", template_folder=template_dir)
 backoffice_page.register_blueprint(common_user_bp)
-JWT_SECRET_KEY = 'secret key'
-
-
-
-def token_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        token = request.cookies.get('jwt_token')
-
-        if not token:
-            return redirect(url_for('backoffice_page.index'))
-
-        try:
-            data = jwt.decode(token, JWT_SECRET_KEY, algorithms=['HS256'])
-            db = SessionLocal()
-            current_user = (
-                    db.query(User)
-                    .filter_by(username=data["username"]).first()
-            )
-            if (
-                current_user is None
-                or current_user.is_deleted
-            ):
-                return redirect(url_for('backoffice_page.index'))
-        except:
-            return redirect(url_for('backoffice_page.index'))
-
-        return f(current_user, *args, **kwargs)
-
-    return decorated
 
 
 @backoffice_page.route('/')
@@ -167,6 +137,19 @@ def branches(current_user):
     )
 
 
+def _get_user_branch(current_user):
+    """Return the common user's single assigned branch (or None)."""
+    if current_user.branch_id is None:
+        return None
+    db = SessionLocal()
+    try:
+        return db.query(Branch).filter_by(id=current_user.branch_id).first()
+    finally:
+        db.close()
+
+
+# --- Task 1: common user pages ---------------------------------------------
+
 @backoffice_page.route('/common-user')
 @token_required
 def user(current_user):
@@ -174,7 +157,8 @@ def user(current_user):
         return redirect(url_for('backoffice_page.index'))
     return render_template(
             'user_dashboard.html',
-            current_user=current_user
+            current_user=current_user,
+            branch=_get_user_branch(current_user)
     )
 
 @backoffice_page.route('/branch-stock')
@@ -184,13 +168,15 @@ def branch_stock(current_user):
         return redirect(url_for('backoffice_page.index'))
     branch = _get_user_branch(current_user)
     if branch is None:
+        # No branch assigned: nothing to operate on
         return redirect(url_for('backoffice_page.user'))
     return render_template(
             'branch_stock.html',
-            stock=stock,
+            branch=branch,
             current_user=current_user
-    ) 
-    
+    )
+
+
 @backoffice_page.route('/login', methods=["POST", "GET"])
 def login():
 
@@ -229,6 +215,6 @@ def login():
                 JWT_SECRET_KEY,
                 algorithm='HS256'
             )
-            resp.set_cookie('jwt_token', token)
+            resp.set_cookie('jwt_token', token, httponly=True, samesite='Lax')
             return resp
     return redirect(url_for('backoffice_page.index'))
