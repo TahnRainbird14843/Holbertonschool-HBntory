@@ -1,93 +1,114 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>User Management</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
+    <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
 </head>
+
 <body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <div class="company-name">
+                <a href="/common-user">HBntory</a>
+            </div>
+            <div class="navigation-controls">
 
-    <h1>User Management</h1>
+                <!-- Light and dark mode -->
 
-    <h2>Add User</h2>
+                <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
+                    aria-pressed="false">
+                    <span class="toggle__slider"></span>
+                </button>
 
-    <form action="/add-user" method="POST">
+                <!-- Nav Button -->
+                <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
+                    aria-label="Toggle navigation">
+                    &#9776;
+                </button>
+            </div>
+            <!-- Nav Drop down list-->
+            <ul class="nav-list" id="navigation__popup">
+                <li class="nav"><a href="/common-user">Dashboard</a></li>
+                <li class="nav"><a href="/anon-user">Chat with us</a></li>
+                <li class="nav"><a href="/">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+    <!-- Main -->
+    <main>
+        <h1>User Management</h1>
 
-    <input
-        type="text"
-        name="username"
-        placeholder="Username"
-        required
-    >
+        <h2>Add User</h2>
 
-    <input
-        type="password"
-        name="password"
-        placeholder="Password"
-        required
-    >
+        <form action="/add-user" method="POST">
 
-    <select name="role">
-        <option value="user">User</option>
-        <option value="admin">Admin</option>
-    </select>
+            <input type="text" name="username" placeholder="Username" required>
 
-    <select name="branch_id">
-	<option value="">No Branch</option> 
+            <input type="password" name="password" placeholder="Password" required>
 
-	{% for branch in branches %}
-            <option value="{{ branch.id }}">
-                {{ branch.name }}
-            </option>
-        {% endfor %}
-    </select>
+            <select name="role">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+            </select>
 
-    <button type="submit">
-        Add User
-    </button>
+            <select name="branch_id">
+                <option value="">No Branch</option>
 
-</form>
-
-    <ul>
-{% for user in users %}
-    <li>
-        {{ user.username }}
-        ({{ user.role }})
-        Branch: {{ user.branch_id }}
-
-	{% if user.is_deleted %}
-            <strong>[Deleted]</strong>
-        {% else %}
-            <strong>[Active]</strong>
-        {% endif %}
-
-        <form action="/delete-user" method="POST">
-            <input
-                type="hidden"
-                name="user_id"
-                value="{{ user.id }}"
-            >
+                {% for branch in branches %}
+                <option value="{{ branch.id }}">
+                    {{ branch.name }}
+                </option>
+                {% endfor %}
+            </select>
 
             <button type="submit">
-                Delete
+                Add User
             </button>
+
         </form>
 
-	<form action="/restore-user" method="POST">
-            <input
-                type="hidden"
-                name="user_id"
-                value="{{ user.id }}"
-            >
+        <ul>
+            {% for user in users %}
+            <li>
+                {{ user.username }}
+                ({{ user.role }})
+                Branch: {{ user.branch_id }}
 
-            <button type="submit">
-                Restore
-            </button>
-        </form>
+                {% if user.is_deleted %}
+                <strong>[Deleted]</strong>
+                {% else %}
+                <strong>[Active]</strong>
+                {% endif %}
 
-    </li>
-{% endfor %}
-</ul>
+                <form action="/delete-user" method="POST">
+                    <input type="hidden" name="user_id" value="{{ user.id }}">
 
-    <a href="/admin">Back to Admin Dashboard</a>
+                    <button type="submit">
+                        Delete
+                    </button>
+                </form>
 
+                <form action="/restore-user" method="POST">
+                    <input type="hidden" name="user_id" value="{{ user.id }}">
+
+                    <button type="submit">
+                        Restore
+                    </button>
+                </form>
+
+            </li>
+            {% endfor %}
+        </ul>
+
+        <a href="/admin">Back to Admin Dashboard</a>
+    </main>
+    <!-- JavaScript -->
+    <script src="/scripts/nav.js" defer></script>
+    <script src="/scripts/theme.js" defer></script>
+    <script src="/scripts/user_dash.js" defer></script>
 </body>
+
 </html>

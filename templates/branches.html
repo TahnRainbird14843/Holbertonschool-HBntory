@@ -1,66 +1,98 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
     <title>Branch Management</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
+    <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
 </head>
+
 <body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <div class="company-name">
+                <a href="/common-user">HBntory</a>
+            </div>
+            <div class="navigation-controls">
 
-    <h1>Branch Management</h1>
+                <!-- Light and dark mode -->
 
-    <h2>Add Branch</h2>
-
-    <form action="/add-branch" method="POST">
-
-        <input
-            type="text"
-            name="branch_name"
-            placeholder="Branch Name"
-            required
-        >
-
-        <button type="submit">
-            Add Branch
-        </button>
-
-    </form>
-
-    <hr>
-
-    <h2>Current Branches</h2>
-
-    <ul>
-
-    {% for branch in branches %}
-
-        <li>
-
-            {{ branch.name }}
-
-            <form action="/delete-branch" method="POST">
-
-                <input
-                    type="hidden"
-                    name="branch_id"
-                    value="{{ branch.id }}"
-                >
-
-                <button type="submit">
-                    Delete
+                <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
+                    aria-pressed="false">
+                    <span class="toggle__slider"></span>
                 </button>
 
-            </form>
+                <!-- Nav Button -->
+                <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
+                    aria-label="Toggle navigation">
+                    &#9776;
+                </button>
+            </div>
 
-        </li>
+            <!-- Nav Drop down list-->
+            <ul class="nav-list" id="navigation__popup">
+                <li class="nav"><a href="/common-user">Dashboard</a></li>
+                <li class="nav"><a href="/anon-user">Chat with us</a></li>
+                <li class="nav"><a href="/">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+    <!-- Main -->
+    <main>
+        <h1>Branch Management</h1>
 
-    {% endfor %}
+        <h2>Add Branch</h2>
 
-    </ul>
+        <form action="/add-branch" method="POST">
 
-    <br>
+            <input type="text" name="branch_name" placeholder="Branch Name" required>
 
-    <a href="/admin">
-        Back to Admin Dashboard
-    </a>
+            <button type="submit">
+                Add Branch
+            </button>
+
+        </form>
+
+        <hr>
+
+        <h2>Current Branches</h2>
+
+        <ul>
+
+            {% for branch in branches %}
+
+            <li>
+
+                {{ branch.name }}
+
+                <form action="/delete-branch" method="POST">
+
+                    <input type="hidden" name="branch_id" value="{{ branch.id }}">
+
+                    <button type="submit">
+                        Delete
+                    </button>
+
+                </form>
+
+            </li>
+
+            {% endfor %}
+
+        </ul>
+
+        <br>
+
+        <a href="/admin">
+            Back to Admin Dashboard
+        </a>
+    </main>
+    <!-- JavaScript -->
+    <script src="/scripts/nav.js" defer></script>
+    <script src="/scripts/theme.js" defer></script>
+    <script src="/scripts/user_dash.js" defer></script>
 
 </body>
+
 </html>

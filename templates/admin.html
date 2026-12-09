@@ -1,9 +1,46 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
     <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
+    <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
 </head>
+
 <body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <div class="company-name">
+                <a href="/common-user">HBntory</a>
+            </div>
+            <div class="navigation-controls">
+
+                <!-- Light and dark mode -->
+
+                <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
+                    aria-pressed="false">
+                    <span class="toggle__slider"></span>
+                </button>
+
+                <!-- Nav Button -->
+                <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
+                    aria-label="Toggle navigation">
+                    &#9776;
+                </button>
+            </div>
+
+            <!-- Nav Drop down list-->
+            <ul class="nav-list" id="navigation__popup">
+                <li class="nav"><a href="/common-user">Dashboard</a></li>
+                <li class="nav"><a href="/anon-user">Chat with us</a></li>
+                <li class="nav"><a href="/">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main -->
+    <main class="dashboard" data-user-id="{{ current_user.id }}"></main>
 
     <h1>Admin Dashboard</h1>
 
@@ -13,6 +50,12 @@
         <li><a href="/users">Manage Users</a></li>
         <li><a href="/branches">Manage Branches</a></li>
     </ul>
+    </main>
+    <!-- JavaScript -->
+    <script src="/scripts/nav.js" defer></script>
+    <script src="/scripts/theme.js" defer></script>
+    <script src="/scripts/user_dash.js" defer></script>
 
 </body>
+
 </html>
