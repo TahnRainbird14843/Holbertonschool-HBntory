@@ -64,7 +64,11 @@
 
             <li>
 
-                {{ branch.name }}
+            {{ branch.name }}
+
+	    <a href="/branch/{{ branch.id }}">
+		    View
+	    </a>
 
                 <form action="/delete-branch" method="POST">
 
