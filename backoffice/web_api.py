@@ -75,6 +75,18 @@ def admin(current_user):
     finally:
         db.close()
 
+@backoffice_page.route('/logout')
+def logout():
+    resp = make_response(
+            redirect(url_for('backoffice_page.index'))
+    )
+    resp.set_cookie(
+            'jwt_token',
+            '',
+            expires=0
+    )
+    return resp
+
 @backoffice_page.route('/users')
 @token_required
 def users(current_user):
