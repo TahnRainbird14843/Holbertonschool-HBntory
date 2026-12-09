@@ -4,11 +4,13 @@ from database.models.user import User
 from database.models.stock import Stock
 from database.models.user import User
 from database.services.stock_service import StockService
+from backoffice.auth import api_token_required
 
 common_user_bp = Blueprint("common_user", __name__)
 
 
 @common_user_bp.route("/stock/add", methods=["POST"])
+@api_token_required
 def add_stock():
     db = SessionLocal()
     data = request.get_json()
@@ -28,6 +30,7 @@ def add_stock():
 
 
 @common_user_bp.route("/stock/remove", methods=["POST"])
+@api_token_required
 def remove_stock():
     db = SessionLocal()
     data = request.get_json()
@@ -45,6 +48,7 @@ def remove_stock():
 
 
 @common_user_bp.route("/stock/list<int:user_id>", methods=["GET"])
+@api_token_required
 def list_branch_stock(user_id):
     db = SessionLocal()
     user = db.query(User).filter_by(id=user_id).first()
@@ -67,6 +71,7 @@ def list_branch_stock(user_id):
         "/stock/quantity/<int:user_id>/<product_id>",
         methods=["GET"]
 )
+@api_token_required
 def get_quantity(user_id, product_id):
     db = SessionLocal()
     user = db.query(User).filter_by(id=user_id).first()

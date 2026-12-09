@@ -1,10 +1,27 @@
-<h1>Branch Dashboard</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>HBntory - Dashboard</title>
+    <link rel="stylesheet" href="/scripts/style.css" type="text/css">
+</head>
+<body>
+<header class="admin-header">
+    <div class="admin-brand">HBntory</div>
+    <nav class="admin-nav">
+        {% if branch %}<a href="{{ url_for('backoffice_page.branch_stock') }}">Branch stock</a>{% endif %}
+    </nav>
+</header>
 
-<p>Welcome {{ current_user.username }}</p>
-<p>Branch: {{ current_user.branch_id }}</p>
-
-<ul>
-    <li><a href="/branch-stock">View Stock</a></li>
-    <li><a href="/add-stock">Add Stock</a></li>
-    <li><a href="/update-stock">Update Stock</a></li>
-</ul>
+<main class="admin-container">
+    <section class="admin-heading">
+        <h1>Welcome, {{ current_user.username }}</h1>
+        {% if branch %}
+        <p>Your branch: <strong>{{ branch.name }}</strong></p>
+        {% else %}
+        <p class="admin-message is-error">No branch has been assigned to your account yet. Please contact an administrator.</p>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

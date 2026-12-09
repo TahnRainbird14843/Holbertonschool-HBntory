@@ -64,9 +64,11 @@ class StockService:
             raise ValueError(
                     "user not found."
             )
-        if user.branch_id != srock.branch_id:
+        if user.branch_id != stock.branch_id:
             raise ValueError(
                     "Cannot access another branch."
             )
 
             return stock.quantity
+
+            srock

@@ -180,19 +180,17 @@ def user(current_user):
 @backoffice_page.route('/branch-stock')
 @token_required
 def branch_stock(current_user):
-    db = SessionLocal()
-    stock = (
-            db.query(Stock)
-            .filter_by(branch_id=current_user.branch_is)
-            .all()
-    )
+    if current_user.role != "user":
+        return redirect(url_for('backoffice_page.index'))
+    branch = _get_user_branch(current_user)
+    if branch is None:
+        return redirect(url_for('backoffice_page.user'))
     return render_template(
             'branch_stock.html',
             stock=stock,
             current_user=current_user
-    )
-
-
+    ) 
+    
 @backoffice_page.route('/login', methods=["POST", "GET"])
 def login():
 
