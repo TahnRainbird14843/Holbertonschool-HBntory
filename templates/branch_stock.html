@@ -1,0 +1,14 @@
+<h1>Branch Stock</h1>
+
+<p>Welcome {{ current_user.username }}</p>
+
+<ul>
+    {% for item in stock %}
+        <li>
+            Product {{ item.product_id }}
+            Quantity: {{ item.quantity }}
+        </li>
+    {% endfor %}
+</ul>
+
+<a href="/common-user">Back</a>

@@ -7,6 +7,7 @@ import os
 from backoffice.common_user_routes import common_user_bp
 from database.database import SessionLocal
 from database.models.user import User
+from database.models.stock import Stock
 
 
 template_dir = os.path.abspath('../templates')
@@ -62,7 +63,42 @@ def admin(current_user):
 @backoffice_page.route('/users')
 @token_required
 def users(current_user):
-    return "Users page"
+    if current_user.role != 'admin':
+        return redirect(url_for('backoffice_page.index'))
+    db = SessionLocal()
+    users = db.query(User).all()
+    return render_template(
+            'users.html',
+            users=users
+    )
+
+@backoffice_page.route('/add-user', methods=['POST'])
+@token_required
+def add_user(current_user):
+    if current_user.role != 'admin':
+        return redirect(url_for('backoffice_page.index'))
+    username = request.form['username']
+    password = request.form['password']
+    role = request.form['role']
+    return f'Adding {username} as {role}'
+
+@backoffice_page.route('/delete-user', methods=['POST'])
+@token_required
+def delete_user(current_user):
+    if current_user.role != 'admin':
+        return redirect(url_for('backoffice_page.index'))
+    user_id = int(request.form['user_id'])
+    UserService.soft_delete_user(user_id)
+    return redirect(url_for('backoffice_page.users'))
+
+@backoffice_page.route('/restore-user', methods=['POST'])
+@token_required
+def restore_user(current_user):
+    if current_user.role != 'admin':
+        return redirect(url_for('backoffice_page.index'))
+    user_id = int(request.form['user_id'])
+    UserService.restore_user(user_id)
+    return redirect(url_for('backoffice_page.users'))
 
 @backoffice_page.route('/branches')
 @token_required
@@ -75,7 +111,25 @@ def branches(current_user):
 def user(current_user):
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
-    return ("you are logged in as a common user")
+    return render_template(
+            'user_dashboard.html',
+            current_user=current_user
+    )
+
+@backoffice_page.route('/branch-stock')
+@token_required
+def branch_stock(current_user):
+    db = SessionLocal()
+    stock = (
+            db.query(Stock)
+            .filter_by(branch_id=current_user.branch_is)
+            .all()
+    )
+    return render_template(
+            'branch_stock.html',
+            stock=stock,
+            current_user=current_user
+    )
 
 
 @backoffice_page.route('/login', methods=["POST", "GET"])

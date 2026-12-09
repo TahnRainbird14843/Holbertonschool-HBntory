@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Management</title>
+</head>
+<body>
+
+    <h1>User Management</h1>
+
+    <h2>Add User</h2>
+
+    <form action="/add-user" method="POST">
+
+    <input
+        type="text"
+        name="username"
+        placeholder="Username"
+        required
+    >
+
+    <input
+        type="password"
+        name="password"
+        placeholder="Password"
+        required
+    >
+
+    <select name="role">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+    </select>
+
+    <button type="submit">
+        Add User
+    </button>
+
+</form>
+
+    <ul>
+{% for user in users %}
+    <li>
+        {{ user.username }}
+        ({{ user.role }})
+        Branch: {{ user.branch_id }}
+
+        <form action="/delete-user" method="POST">
+            <input
+                type="hidden"
+                name="user_id"
+                value="{{ user.id }}"
+            >
+
+            <button type="submit">
+                Delete
+            </button>
+        </form>
+
+	<form action="/restore-user" method="POST">
+            <input
+                type="hidden"
+                name="user_id"
+                value="{{ user.id }}"
+            >
+
+            <button type="submit">
+                Restore
+            </button>
+        </form>
+
+    </li>
+{% endfor %}
+</ul>
+
+    <a href="/admin">Back to Admin Dashboard</a>
+
+</body>
+</html>
