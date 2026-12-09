@@ -62,15 +62,18 @@ def admin(current_user):
     if current_user.role != "admin":
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
-    users = db.query(User).all()
-    branches = db.query(Branch).all()
+    try:
+        users = db.query(User).all()
+        branches = db.query(Branch).all()
 
-    return render_template(
-            'admin.html',
-            current_user=current_user,
-            users=users,
-            branches=branches
-    )
+        return render_template(
+                'admin.html',
+                current_user=current_user,
+                users=users,
+                branches=branches
+        )
+    finally:
+        db.close()
 
 @backoffice_page.route('/users')
 @token_required
@@ -78,13 +81,16 @@ def users(current_user):
     if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
-    users = db.query(User).all()
-    branches = db.query(Branch).all()
-    return render_template(
-            'users.html',
-            users=users,
-            branches=branches
-    )
+    try:
+        users = db.query(User).all()
+        branches = db.query(Branch).all()
+        return render_template(
+                'users.html',
+                users=users,
+                branches=branches
+        )
+    finally:
+        db.close()
 
 @backoffice_page.route('/add-branch', methods=['POST'])
 @token_required
@@ -93,10 +99,38 @@ def add_branch(current_user):
         return redirect(url_for('backoffice_page.index'))
     branch_name = request.form['branch_name']
     db = SessionLocal()
-    branch = Branch(name=branch_name)
-    db.add(branch)
-    db.commit()
-    return redirect(url_for('backoffice_page.branches'))
+    try:
+        branch = Branch(name=branch_name)
+        db.add(branch)
+        db.commit()
+        return redirect(url_for('backoffice_page.branches'))
+    finally:
+        db.close()
+
+@backoffice_page.route('/branch/<int:branch_id>')
+@token_required
+def branch_details(current_user, branch_id):
+    if current_user.role != 'admin':
+        return redirect(url_for('backoffice_page.index'))
+    db = SessionLocal()
+    try:
+        branch = (
+                db.query(Branch)
+                .filter_by(id=branch_id)
+                .first()
+        )
+        users = (
+                db.query(User)
+                .filter_by(id=branch_id)
+                .all()
+        )
+        return render_template(
+                'branch_details.html',
+                branch=branch,
+                users=users
+        )
+    finally:
+        db.close()
 
 @backoffice_page.route('/delete-branch', methods=['POST'])
 @token_required
@@ -105,16 +139,19 @@ def delete_branch(current_user):
         return redirect(url_for('backoffice_page.index'))
     branch_id = int(request.form['branch_id'])
     db = SessionLocal()
-    branch = (
-            db.query(Branch)
-            .filter_by(id=branch_id)
-            .first()
-    )
-    if branch:
-        db.delete(branch)
-        db.commit()
+    try:
+        branch = (
+                db.query(Branch)
+                .filter_by(id=branch_id)
+                .first()
+        )
+        if branch:
+            db.delete(branch)
+            db.commit()
 
-    return redirect(url_for('backoffice_page.branches'))
+        return redirect(url_for('backoffice_page.branches'))
+    finally:
+        db.close()
             
 @backoffice_page.route('/add-user', methods=['POST'])
 @token_required
@@ -141,10 +178,13 @@ def delete_user(current_user):
     if user_id == current_user.id:
         return redirect(url_for('backoffice_page.users'))
     db = SessionLocal()
-    user = db.query(User).filter_by(id=user_id).first()
-    UserService.soft_delete_user(user)
-    db.commit()
-    return redirect(url_for('backoffice_page.users'))
+    try:
+        user = db.query(User).filter_by(id=user_id).first()
+        UserService.soft_delete_user(user)
+        db.commit()
+        return redirect(url_for('backoffice_page.users'))
+    finally:
+        db.close()
 
 @backoffice_page.route('/restore-user', methods=['POST'])
 @token_required
@@ -153,10 +193,13 @@ def restore_user(current_user):
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
     db = SessionLocal()
-    user = db.query(User).filter_by(id=user_id).first()
-    UserService.restore_user(user)
-    db.commit()
-    return redirect(url_for('backoffice_page.users'))
+    try:
+        user = db.query(User).filter_by(id=user_id).first()
+        UserService.restore_user(user)
+        db.commit()
+        return redirect(url_for('backoffice_page.users'))
+    finally:
+        db.close()
 
 @backoffice_page.route('/branches')
 @token_required
@@ -164,11 +207,14 @@ def branches(current_user):
     if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
-    branches = db.query(Branch).all()
-    return render_template(
-            'branches.html',
-            branches=branches
-    )
+    try:
+        branches = db.query(Branch).all()
+        return render_template(
+                'branches.html',
+                branches=branches
+        )
+    finally:
+        db.close()
 
 
 @backoffice_page.route('/common-user')
@@ -185,16 +231,19 @@ def user(current_user):
 @token_required
 def branch_stock(current_user):
     db = SessionLocal()
-    stock = (
-            db.query(Stock)
-            .filter_by(branch_id=current_user.branch_is)
-            .all()
-    )
-    return render_template(
-            'branch_stock.html',
-            stock=stock,
-            current_user=current_user
-    )
+    try:
+        stock = (
+                db.query(Stock)
+                .filter_by(branch_id=current_user.branch_is)
+                .all()
+        )
+        return render_template(
+                'branch_stock.html',
+                stock=stock,
+                current_user=current_user
+        )
+    finally:
+        db.close()
 
 
 @backoffice_page.route('/login', methods=["POST", "GET"])
@@ -206,7 +255,6 @@ def login():
         password = request.form["password"]
 
         db = SessionLocal()
-
         user = (
                 db.query(User)
                 .filter_by(

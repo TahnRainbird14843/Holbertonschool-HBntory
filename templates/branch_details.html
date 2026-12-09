@@ -1,0 +1,16 @@
+<h1>{{ branch.name }}</h1>
+
+<h2>Assigned Users</h2>
+
+<ul>
+{% for user in users %}
+    <li>
+        {{ user.username }}
+        ({{ user.role }})
+    </li>
+{% endfor %}
+</ul>
+
+<a href="/branches">
+    Back
+</a>
