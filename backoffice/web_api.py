@@ -62,7 +62,8 @@ def admin(current_user):
     branches = db.query(Branch).all()
 
     return render_template(
-            'users.html',
+            'admin.html',
+            current_user=current_user,
             users=users,
             branches=branches
     )
