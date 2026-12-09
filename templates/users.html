@@ -30,6 +30,16 @@
         <option value="admin">Admin</option>
     </select>
 
+    <select name="branch_id">
+	<option value="">No Branch</option> 
+
+	{% for branch in branches %}
+            <option value="{{ branch.id }}">
+                {{ branch.name }}
+            </option>
+        {% endfor %}
+    </select>
+
     <button type="submit">
         Add User
     </button>
@@ -42,6 +52,12 @@
         {{ user.username }}
         ({{ user.role }})
         Branch: {{ user.branch_id }}
+
+	{% if user.is_deleted %}
+            <strong>[Deleted]</strong>
+        {% else %}
+            <strong>[Active]</strong>
+        {% endif %}
 
         <form action="/delete-user" method="POST">
             <input
