@@ -49,7 +49,11 @@ def token_required(f):
 
 @backoffice_page.route('/')
 def index():
-    return render_template("login.html")
+    return render_template("main.html")
+
+@backoffice_page.route('/login-page')
+def login_page():
+    return render_template('login.html')
 
 
 @backoffice_page.route('/admin')
