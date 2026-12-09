@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Branch Management</title>
+</head>
+<body>
+
+    <h1>Branch Management</h1>
+
+    <h2>Add Branch</h2>
+
+    <form action="/add-branch" method="POST">
+
+        <input
+            type="text"
+            name="branch_name"
+            placeholder="Branch Name"
+            required
+        >
+
+        <button type="submit">
+            Add Branch
+        </button>
+
+    </form>
+
+    <hr>
+
+    <h2>Current Branches</h2>
+
+    <ul>
+
+    {% for branch in branches %}
+
+        <li>
+
+            {{ branch.name }}
+
+            <form action="/delete-branch" method="POST">
+
+                <input
+                    type="hidden"
+                    name="branch_id"
+                    value="{{ branch.id }}"
+                >
+
+                <button type="submit">
+                    Delete
+                </button>
+
+            </form>
+
+        </li>
+
+    {% endfor %}
+
+    </ul>
+
+    <br>
+
+    <a href="/admin">
+        Back to Admin Dashboard
+    </a>
+
+</body>
+</html>
