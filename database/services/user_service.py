@@ -73,10 +73,21 @@ class UserService:
             return user
 
 
-    @static method
+    @staticmethod
     def get_active_users(db):
         return(
                 db.query(User)
                 .filter_by(is_deleted=False)
                 .all()
         )
+
+    @staticmethod
+    def create_user(username, password, role):
+        db = SessionLocal()
+        user = User(
+                username=username,
+                password_hash=password,
+                role=role
+        )
+        db.add(user)
+        db.commit()
