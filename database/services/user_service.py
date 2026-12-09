@@ -1,4 +1,5 @@
-from models.user import User
+from database.models.user import User
+from database.database import SessionLocal
 
 
 class UserService:
@@ -77,3 +78,4 @@ class UserService:
         )
         db.add(user)
         db.commit()
+        return user

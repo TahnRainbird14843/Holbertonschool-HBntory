@@ -8,6 +8,8 @@ from backoffice.common_user_routes import common_user_bp
 from database.database import SessionLocal
 from database.models.user import User
 from database.models.stock import Stock
+from database.models.branch import Branch
+from database.services.user_service import UserService
 
 
 template_dir = os.path.abspath('../templates')
@@ -55,9 +57,14 @@ def index():
 def admin(current_user):
     if current_user.role != "admin":
         return redirect(url_for('backoffice_page.index'))
+    db = SessionLocal()
+    users = db.query(User).all()
+    branches = db.query(Branch).all()
+
     return render_template(
-            'admin.html',
-            current_user=current_user
+            'users.html',
+            users=users,
+            branches=branches
     )
 
 @backoffice_page.route('/users')
@@ -80,7 +87,12 @@ def add_user(current_user):
     username = request.form['username']
     password = request.form['password']
     role = request.form['role']
-    return f'Adding {username} as {role}'
+    UserService.create_user(
+            username=username,
+            password=password,
+            role=role
+    )
+    return redirect(url_for('backoffice_page.users'))
 
 @backoffice_page.route('/delete-user', methods=['POST'])
 @token_required
@@ -88,7 +100,10 @@ def delete_user(current_user):
     if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
-    UserService.soft_delete_user(user_id)
+    db = SessionLocal()
+    user = db.query(User).filter_by(id=user_id).first()
+    UserService.soft_delete_user(user)
+    db.commit()
     return redirect(url_for('backoffice_page.users'))
 
 @backoffice_page.route('/restore-user', methods=['POST'])
@@ -97,7 +112,10 @@ def restore_user(current_user):
     if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
-    UserService.restore_user(user_id)
+    db = SessionLocal()
+    user = db.query(User).filter_by(id=user_id).first()
+    UserService.restore_user(user)
+    db.commit()
     return redirect(url_for('backoffice_page.users'))
 
 @backoffice_page.route('/branches')
