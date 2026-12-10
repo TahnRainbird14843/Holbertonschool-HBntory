@@ -1,7 +1,3 @@
-import os
-
-from werkzeug.security import generate_password_hash
-
 from database.database import SessionLocal
 from database.models.branch import Branch
 from database.models.user import User
@@ -25,9 +21,44 @@ def initialize_database():
             username="admin",
             password_hash=generate_password_hash(admin_password),
             role="admin",
-            branch_id=None,
-            is_deleted=False
-        ))
+            branch_id=None
+    )
+
+    db.add(admin)
+    db.commit()
+
+    # Common users for testing, one per branch
+    canberra_user = User(
+            username="canberra_user",
+            password_hash="password",
+            role="user",
+            branch_id=canberra.id
+    )
+
+    melbourne_user = User(
+            username="melbourne_user",
+            password_hash="password",
+            role="user",
+            branch_id=melbourne.id
+    )
+
+    db.add_all([
+        canberra_user,
+        melbourne_user
+    ])
+    db.commit()
+
+    stock_1 = Stock(
+            branch_id=canberra.id,
+            product_id="HB-LAP-1001",
+            quantity=20
+    )
+
+    stock_2 = Stock(
+            branch_id=melbourne.id,
+            product_id="HB-LAP-1001",
+            quantity=15
+    )
 
         db.add_all([
             Stock(branch_id=canberra.id, product_id="P1001", quantity=20),
