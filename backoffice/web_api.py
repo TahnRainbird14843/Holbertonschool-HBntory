@@ -10,12 +10,20 @@ from database.models.user import User
 from database.models.stock import Stock
 from database.models.branch import Branch
 from database.services.user_service import UserService
+from database.services.stock_service import StockService
+from database.services.validation_service import ValidationService
+from database.services.product_service import ProductService, ProductAPIError
 
 
 template_dir = os.path.abspath('../templates')
 backoffice_page = Blueprint('backoffice_page', "HBntory", template_folder=template_dir)
 backoffice_page.register_blueprint(common_user_bp)
 JWT_SECRET_KEY = 'secret key'
+
+
+@backoffice_page.teardown_app_request
+def close_db_session(exception=None):
+    SessionLocal.remove()
 
 
 
@@ -234,32 +242,165 @@ def branches(current_user):
 def user(current_user):
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
-    db = SessionLocal()
-    stock = (
+    return render_template(
+            'user_dashboard.html',
+            current_user=current_user
+    )
+
+def render_branch_stock(db, current_user, message=None, error=None):
+    branch = (
+            db.query(Branch)
+            .filter_by(id=current_user.branch_id)
+            .first()
+    )
+    stock_items = (
             db.query(Stock)
             .filter_by(branch_id=current_user.branch_id)
             .all()
     )
-    return render_template(
-            'user_dashboard.html',
-            current_user=current_user,
-            stock=stock
+    stock = StockService.get_branch_stock(
+            current_user,
+            stock_items
     )
+    warning = None
+    try:
+        catalog = ProductService.get_catalog()
+    except ProductAPIError:
+        catalog = {}
+        warning = "Product names are unavailable right now."
+    return render_template(
+            'branch_stock.html',
+            stock=stock,
+            branch=branch,
+            catalog=catalog,
+            current_user=current_user,
+            message=message,
+            error=error,
+            warning=warning
+    )
+
 
 @backoffice_page.route('/branch-stock')
 @token_required
 def branch_stock(current_user):
+    if current_user.role != "user":
+        return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
     try:
-        stock = (
-                db.query(Stock)
-                .filter_by(branch_id=current_user.branch_is)
-                .all()
-        )
-        return render_template(
-                'branch_stock.html',
-                stock=stock,
-                current_user=current_user
+        return render_branch_stock(db, current_user)
+    finally:
+        db.close()
+
+
+@backoffice_page.route('/add-stock', methods=['POST'])
+@token_required
+def add_stock(current_user):
+    if current_user.role != "user":
+        return redirect(url_for('backoffice_page.index'))
+    db = SessionLocal()
+    try:
+        try:
+            amount = ValidationService.parse_quantity(
+                    request.form['amount']
+            )
+            stock = StockService.get_or_create_stock(
+                    db,
+                    current_user,
+                    request.form['product_id']
+            )
+            StockService.add_stock(
+                    current_user,
+                    stock,
+                    amount
+            )
+            db.commit()
+        except ProductAPIError as e:
+            db.rollback()
+            return render_branch_stock(
+                    db, current_user,
+                    error=str(e)
+            ), 503
+        except ValueError as e:
+            db.rollback()
+            return render_branch_stock(
+                    db, current_user,
+                    error=str(e)
+            ), 400
+        return redirect(url_for('backoffice_page.branch_stock'))
+    finally:
+        db.close()
+
+
+@backoffice_page.route('/remove-stock', methods=['POST'])
+@token_required
+def remove_stock(current_user):
+    if current_user.role != "user":
+        return redirect(url_for('backoffice_page.index'))
+    db = SessionLocal()
+    try:
+        try:
+            amount = ValidationService.parse_quantity(
+                    request.form['amount']
+            )
+            stock = StockService.find_stock(
+                    db,
+                    current_user,
+                    request.form['product_id']
+            )
+            if stock is None:
+                db.rollback()
+                return render_branch_stock(
+                        db, current_user,
+                        error="Product not found in your branch."
+                ), 404
+            StockService.remove_stock(
+                    current_user,
+                    stock,
+                    amount
+            )
+            db.commit()
+        except ValueError as e:
+            db.rollback()
+            return render_branch_stock(
+                    db, current_user,
+                    error=str(e)
+            ), 400
+        return redirect(url_for('backoffice_page.branch_stock'))
+    finally:
+        db.close()
+
+
+@backoffice_page.route('/stock-quantity')
+@token_required
+def stock_quantity(current_user):
+    if current_user.role != "user":
+        return redirect(url_for('backoffice_page.index'))
+    db = SessionLocal()
+    try:
+        product_id = request.args.get('product_id', '').strip()
+        try:
+            stock = StockService.find_stock(
+                    db,
+                    current_user,
+                    product_id
+            )
+            if stock is None:
+                return render_branch_stock(
+                        db, current_user,
+                        message=f"Product {product_id} has no stock in this branch."
+                )
+            quantity = StockService.get_product_quantity(
+                    current_user,
+                    stock
+            )
+        except ValueError as e:
+            return render_branch_stock(
+                    db, current_user,
+                    error=str(e)
+            ), 400
+        return render_branch_stock(
+                db, current_user,
+                message=f"Product {stock.product_id}: {quantity} in stock."
         )
     finally:
         db.close()
