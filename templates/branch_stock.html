@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Branch Stock</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
+    <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <div class="company-name">
+                <a href="#home">HBntory</a>
+            </div>
+            <div class="navigation-controls">
+
+                <!-- Light and dark mode -->
+
+                <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
+                    aria-pressed="false">
+                    <span class="toggle__slider"></span>
+                </button>
+
+                <div id="messages"></div>
+
+                <!-- Message Bar -->
+
+                <input id="message" placeholder="Enter a message">
+                <button onclick="sendMessage()">Send</button>
+
+
+                <!-- Nav Button -->
+                <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
+                    aria-label="Toggle navigation">
+                    &#9776;
+                </button>
+            </div>
+
+            <!-- Nav Drop down list-->
+            <ul class="nav-list">
+                <li class="nav"><a href="#home">Home</a></li>
+                <li class="nav"><a href="./products.html">Products</a></li>
+                <li class="nav"><a href="./index.html">Chat with us</a></li>
+                <li class="nav"><a href="/login-page">Login</a></li>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main -->
+    <main>
+        <h1>Branch Stock</h1>
+
+        <p>Welcome {{ current_user.username }}</p>
+
+        {% if branch %}
+        <p>Branch: <strong>{{ branch.name }}</strong></p>
+        {% else %}
+        <p><strong>You are not assigned to a branch. Ask an admin to assign you one.</strong></p>
+        {% endif %}
+
+        {% if error %}
+        <p><strong>Error: {{ error }}</strong></p>
+        {% endif %}
+
+        {% if message %}
+        <p><strong>{{ message }}</strong></p>
+        {% endif %}
+
+        {% if warning %}
+        <p>{{ warning }}</p>
+        {% endif %}
+
+        <h2>Add Stock</h2>
+
+        <form action="/add-stock" method="POST">
+
+            <input type="text" name="product_id" list="catalog" placeholder="Product ID" required>
+
+            <datalist id="catalog">
+                {% for sku, name in catalog.items() %}
+                <option value="{{ sku }}">{{ name }}</option>
+                {% endfor %}
+            </datalist>
+
+            <input type="number" name="amount" placeholder="Quantity" min="1" step="1" required>
+
+            <button type="submit">
+                Add Stock
+            </button>
+
+        </form>
+
+        <h2>Remove Stock</h2>
+
+        <form action="/remove-stock" method="POST">
+
+            <select name="product_id" required>
+                {% for item in stock %}
+                <option value="{{ item.product_id }}">
+                    {{ item.product_id }}{% if catalog.get(item.product_id) %} - {{ catalog[item.product_id] }}{% endif
+                    %}
+                </option>
+                {% endfor %}
+            </select>
+
+            <input type="number" name="amount" placeholder="Quantity" min="1" step="1" required>
+
+            <button type="submit">
+                Remove Stock
+            </button>
+
+        </form>
+
+        <h2>Check Quantity</h2>
+
+        <form action="/stock-quantity" method="GET">
+
+            <input type="text" name="product_id" placeholder="Product ID" required>
+
+            <button type="submit">
+                Check
+            </button>
+
+        </form>
+
+        <hr>
+
+        <h2>Products in Stock{% if branch %} at {{ branch.name }}{% endif %}</h2>
+
+        <ul>
+            {% for item in stock %}
+            <li>
+                Product {{ item.product_id }}
+                {% if catalog.get(item.product_id) %}({{ catalog[item.product_id] }}){% endif %}
+                Quantity: {{ item.quantity }}
+            </li>
+            {% else %}
+            <li>No products in stock.</li>
+            {% endfor %}
+        </ul>
+
+        <br>
+
+        <a href="/common-user">Back</a>
+    </main>
+    <!-- JavaScript -->
+    <script src="/scripts/nav.js" defer></script>
+    <script src="/scripts/theme.js" defer></script>
+    <script src="/scripts/message.js" defer></script>
+
+</body>
+
+</html>
