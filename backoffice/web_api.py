@@ -247,7 +247,8 @@ def user(current_user):
             current_user=current_user
     )
 
-def render_branch_stock(db, current_user, message=None, error=None):
+def render_branch_stock(db, current_user, message=None, error=None,
+                        template='branch_stock.html'):
     branch = (
             db.query(Branch)
             .filter_by(id=current_user.branch_id)
@@ -269,7 +270,7 @@ def render_branch_stock(db, current_user, message=None, error=None):
         catalog = {}
         warning = "Product names are unavailable right now."
     return render_template(
-            'branch_stock.html',
+            template,
             stock=stock,
             branch=branch,
             catalog=catalog,
@@ -287,18 +288,69 @@ def branch_stock(current_user):
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
     try:
-        return render_branch_stock(db, current_user)
+        message = None
+        updated = request.args.get('updated')
+        if updated:
+            try:
+                stock = StockService.find_stock(
+                        db,
+                        current_user,
+                        updated
+                )
+            except ValueError:
+                stock = None
+            if stock is not None:
+                message = (
+                        f"Stock updated: {stock.product_id} "
+                        f"now has {stock.quantity} in stock."
+                )
+        return render_branch_stock(db, current_user, message=message)
     finally:
         db.close()
 
 
-@backoffice_page.route('/add-stock', methods=['POST'])
+@backoffice_page.route('/update-stock')
+@token_required
+def update_stock(current_user):
+    if current_user.role != "user":
+        return redirect(url_for('backoffice_page.index'))
+    db = SessionLocal()
+    try:
+        message = None
+        updated = request.args.get('updated')
+        if updated:
+            try:
+                stock = StockService.find_stock(
+                        db,
+                        current_user,
+                        updated
+                )
+            except ValueError:
+                stock = None
+            if stock is not None:
+                message = (
+                        f"Stock updated: {stock.product_id} "
+                        f"now has {stock.quantity} in stock."
+                )
+        return render_branch_stock(
+                db, current_user,
+                message=message,
+                template='update_stock.html'
+        )
+    finally:
+        db.close()
+
+
+@backoffice_page.route('/add-stock', methods=['GET', 'POST'])
 @token_required
 def add_stock(current_user):
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
     try:
+        if request.method == 'GET':
+            return redirect(url_for('backoffice_page.update_stock'))
+        template = 'update_stock.html'
         try:
             amount = ValidationService.parse_quantity(
                     request.form['amount']
@@ -318,15 +370,20 @@ def add_stock(current_user):
             db.rollback()
             return render_branch_stock(
                     db, current_user,
-                    error=str(e)
+                    error=str(e),
+                    template=template
             ), 503
         except ValueError as e:
             db.rollback()
             return render_branch_stock(
                     db, current_user,
-                    error=str(e)
+                    error=str(e),
+                    template=template
             ), 400
-        return redirect(url_for('backoffice_page.branch_stock'))
+        return redirect(url_for(
+                'backoffice_page.update_stock',
+                updated=stock.product_id
+        ))
     finally:
         db.close()
 
@@ -351,7 +408,8 @@ def remove_stock(current_user):
                 db.rollback()
                 return render_branch_stock(
                         db, current_user,
-                        error="Product not found in your branch."
+                        error="Product not found in your branch.",
+                        template='update_stock.html'
                 ), 404
             StockService.remove_stock(
                     current_user,
@@ -363,9 +421,13 @@ def remove_stock(current_user):
             db.rollback()
             return render_branch_stock(
                     db, current_user,
-                    error=str(e)
+                    error=str(e),
+                    template='update_stock.html'
             ), 400
-        return redirect(url_for('backoffice_page.branch_stock'))
+        return redirect(url_for(
+                'backoffice_page.update_stock',
+                updated=stock.product_id
+        ))
     finally:
         db.close()
 

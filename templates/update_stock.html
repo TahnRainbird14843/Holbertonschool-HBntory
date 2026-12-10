@@ -1,0 +1,103 @@
+{% extends "user_base.html" %}
+
+{% block title %}Add / Update Stock - HBntory{% endblock %}
+
+{% block heading %}Add / Update Stock{% endblock %}
+
+{% block content %}
+
+    <div class="actions">
+        <a class="btn btn-secondary" href="/branch-stock">View Stock</a>
+        <a class="btn btn-secondary" href="/common-user">Back to Dashboard</a>
+    </div>
+
+    <section class="card">
+
+        <h2>Add a product{% if branch %} to {{ branch.name }}{% endif %}</h2>
+
+        <p class="hint">
+            Pick a product from the catalog or type its ID.
+            Products your branch has not stocked before are added for you.
+        </p>
+
+        <form action="/add-stock" method="POST" class="form-row">
+            <input type="hidden" name="page" value="update">
+
+            <div class="field">
+                <label for="product-id">Product ID</label>
+                <input id="product-id" type="text" name="product_id" list="catalog-list"
+                       placeholder="e.g. HB-LAP-1001" autocomplete="off" required>
+            </div>
+
+            <div class="field narrow">
+                <label for="amount">Quantity</label>
+                <input id="amount" type="number" name="amount" min="1" step="1" placeholder="1" required>
+            </div>
+
+            <button class="btn" type="submit">Add Stock</button>
+        </form>
+
+        <datalist id="catalog-list">
+            {% for sku, name in catalog.items() %}
+                <option value="{{ sku }}">{{ name }}</option>
+            {% endfor %}
+        </datalist>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Adjust quantities{% if branch %} at {{ branch.name }}{% endif %}</h2>
+
+        <p class="hint">
+            Enter a quantity, then choose Add or Remove for that product.
+        </p>
+
+        {% if stock %}
+            <div class="table-wrap">
+                <table class="stock">
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Name</th>
+                            <th class="num">In stock</th>
+                            <th class="num">Adjust</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in stock %}
+                            <tr>
+                                <td class="sku" data-label="Product ID">{{ item.product_id }}</td>
+                                <td data-label="Name">{{ catalog.get(item.product_id, '') }}</td>
+                                <td class="num qty" data-label="In stock">{{ item.quantity }}</td>
+                                <td class="num adjust" data-label="Adjust">
+                                    <form action="/add-stock" method="POST" class="inline-form">
+                                        <input type="hidden" name="product_id" value="{{ item.product_id }}">
+                                        <input type="hidden" name="page" value="update">
+                                        <input
+                                            type="number"
+                                            name="amount"
+                                            min="1"
+                                            step="1"
+                                            placeholder="Qty"
+                                            aria-label="Quantity for {{ item.product_id }}"
+                                            required
+                                        >
+                                        <button class="btn" type="submit" formaction="/add-stock">Add</button>
+                                        <button class="btn btn-danger" type="submit" formaction="/remove-stock">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">
+                No products in stock yet. Use the form above to add some.
+            </p>
+        {% endif %}
+
+    </section>
+
+{% endblock %}

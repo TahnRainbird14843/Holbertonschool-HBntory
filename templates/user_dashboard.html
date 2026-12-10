@@ -1,79 +1,25 @@
-<!DOCTYPE html>
-<html>
+{% extends "user_base.html" %}
 
-<head>
-    <title>HBntory</title>
-    <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
-    <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
-</head>
+{% block title %}Branch Dashboard - HBntory{% endblock %}
 
-<body> <!-- Header -->
-    <header>
-        <nav class="navbar">
-            <div class="company-name">
-                <a href="#home">HBntory</a>
-            </div>
-            <div class="navigation-controls">
+{% block heading %}Branch Dashboard{% endblock %}
 
-                <!-- Light and dark mode -->
+{% block content %}
 
-                <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
-                    aria-pressed="false">
-                    <span class="toggle__slider"></span>
-                </button>
+    <div class="tiles">
 
-                <div id="messages"></div>
+        <a class="tile" href="/branch-stock">
+            <h2>View Stock</h2>
+            <p>See the products currently in stock at your branch.</p>
+        </a>
 
-                <!-- Message Bar -->
+        <a class="tile" href="/update-stock">
+            <h2>Add / Update Stock</h2>
+            <p>Add new products or add and remove units at your branch.</p>
+        </a>
 
-                <input id="message" placeholder="Enter a message">
-                <button onclick="sendMessage()">Send</button>
+    </div>
 
+    <a class="btn btn-secondary" href="/logout">Logout</a>
 
-                <!-- Nav Button -->
-                <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
-                    aria-label="Toggle navigation">
-                    &#9776;
-                </button>
-            </div>
-
-            <!-- Nav Drop down list-->
-            <ul class="nav-list">
-                <li class="nav"><a href="#home">Home</a></li>
-                <li class="nav"><a href="./products.html">Products</a></li>
-                <li class="nav"><a href="./index.html">Chat with us</a></li>
-                <li class="nav"><a href="/login-page">Login</a></li>
-                </li>
-            </ul>
-        </nav>
-    </header>
-    <main>
-
-        <h1>Branch Dashboard</h1>
-
-        <p>Welcome {{ current_user.username }}</p>
-        {% if current_user.branch %}
-        <p>Branch: {{ current_user.branch.name }}</p>
-        {% else %}
-        <p>You are not assigned to a branch. Ask an admin to assign you one.</p>
-        {% endif %}
-
-        <ul>
-            <li><a href="/branch-stock">View Stock</a></li>
-            <li><a href="/branch-stock">Add Stock</a></li>
-            <li><a href="/branch-stock">Update Stock</a></li>
-        </ul>
-
-        <form action="/logout">
-            <button type="submit">
-                Logout
-            </button>
-        </form>
-    </main>
-    <!-- JavaScript -->
-    <script src="/scripts/nav.js" defer></script>
-    <script src="/scripts/theme.js" defer></script>
-    <script src="/scripts/message.js" defer></script>
-</body>
-
-</html>
+{% endblock %}

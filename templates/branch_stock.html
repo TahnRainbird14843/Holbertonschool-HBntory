@@ -1,148 +1,79 @@
-<!DOCTYPE html>
-<html>
+{% extends "user_base.html" %}
 
-<head>
-    <title>Branch Stock</title>
-    <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
-    <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
-</head>
+{% block title %}Stock Available - HBntory{% endblock %}
 
-<body>
-    <!-- Header -->
-    <header>
-        <nav class="navbar">
-            <div class="company-name">
-                <a href="/common-user">HBntory</a>
+{% block heading %}Stock Available{% endblock %}
+
+{% block content %}
+
+    <div class="actions">
+        <a class="btn" href="/update-stock">Add / Update Stock</a>
+        <a class="btn btn-secondary" href="/common-user">Back to Dashboard</a>
+    </div>
+
+    <section class="card">
+
+        <h2>Products in stock{% if branch %} at {{ branch.name }}{% endif %}</h2>
+
+        {% if stock %}
+            <div class="table-wrap">
+                <table class="stock">
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Name</th>
+                            <th class="num">Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in stock %}
+                            <tr>
+                                <td class="sku" data-label="Product ID">{{ item.product_id }}</td>
+                                <td data-label="Name">{{ catalog.get(item.product_id, '') }}</td>
+                                <td class="num qty" data-label="Quantity">{{ item.quantity }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-            <div class="navigation-controls">
-
-                <!-- Light and dark mode -->
-
-                <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
-                    aria-pressed="false">
-                    <span class="toggle__slider"></span>
-                </button>
-
-                <!-- Nav Button -->
-                <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
-                    aria-label="Toggle navigation">
-                    &#9776;
-                </button>
-            </div>
-
-            <!-- Nav Drop down list-->
-            <ul class="nav-list" id="navigation__popup">
-                <li class="nav"><a href="/common-user">Dashboard</a></li>
-                <li class="nav"><a href="/anon-user">Chat with us</a></li>
-                <li class="nav"><a href="/">Login</a></li>
-            </ul>
-        </nav>
-    </header>
-    <!-- Main -->
-    <main>
-
-
-        <h1>Branch Stock</h1>
-
-        <p>Welcome {{ current_user.username }}</p>
-
-        {% if branch %}
-        <p>Branch: <strong>{{ branch.name }}</strong></p>
         {% else %}
-        <p><strong>You are not assigned to a branch. Ask an admin to assign you one.</strong></p>
+            <p class="empty-state">
+                No products in stock yet.
+                <a href="/update-stock">Add some stock</a>.
+            </p>
         {% endif %}
 
-        {% if error %}
-        <p><strong>Error: {{ error }}</strong></p>
-        {% endif %}
+    </section>
 
-        {% if message %}
-        <p><strong>{{ message }}</strong></p>
-        {% endif %}
+    <section class="card">
 
-        {% if warning %}
-        <p>{{ warning }}</p>
-        {% endif %}
+        <h2>Check a product</h2>
 
-        <h2>Add Stock</h2>
+        <form action="/stock-quantity" method="GET" class="form-row">
 
-        <form action="/add-stock" method="POST">
+            <div class="field">
+                <label for="check-product">Product ID</label>
+                <input
+                    id="check-product"
+                    type="text"
+                    name="product_id"
+                    list="catalog-list"
+                    placeholder="e.g. HB-LAP-1001"
+                    autocomplete="off"
+                    required
+                >
+            </div>
 
-            <input type="text" name="product_id" list="catalog" placeholder="Product ID" required>
+            <button class="btn" type="submit">Check</button>
 
-            <datalist id="catalog">
-                {% for sku, name in catalog.items() %}
+        </form>
+
+        <datalist id="catalog-list">
+            {% for sku, name in catalog.items() %}
                 <option value="{{ sku }}">{{ name }}</option>
-                {% endfor %}
-            </datalist>
-
-            <input type="number" name="amount" placeholder="Quantity" min="1" step="1" required>
-
-            <button type="submit">
-                Add Stock
-            </button>
-
-        </form>
-
-        <h2>Remove Stock</h2>
-
-        <form action="/remove-stock" method="POST">
-
-            <select name="product_id" required>
-                {% for item in stock %}
-                <option value="{{ item.product_id }}">
-                    {{ item.product_id }}{% if catalog.get(item.product_id) %} - {{ catalog[item.product_id] }}{% endif
-                    %}
-                </option>
-                {% endfor %}
-            </select>
-
-            <input type="number" name="amount" placeholder="Quantity" min="1" step="1" required>
-
-            <button type="submit">
-                Remove Stock
-            </button>
-
-        </form>
-
-        <h2>Check Quantity</h2>
-
-        <form action="/stock-quantity" method="GET">
-
-            <input type="text" name="product_id" placeholder="Product ID" required>
-
-            <button type="submit">
-                Check
-            </button>
-
-        </form>
-
-        <hr>
-
-        <h2>Products in Stock{% if branch %} at {{ branch.name }}{% endif %}</h2>
-
-        <ul>
-            {% for item in stock %}
-            <li>
-                Product {{ item.product_id }}
-                {% if catalog.get(item.product_id) %}({{ catalog[item.product_id] }}){% endif %}
-                Quantity: {{ item.quantity }}
-            </li>
-            {% else %}
-            <li>No products in stock.</li>
             {% endfor %}
-        </ul>
+        </datalist>
 
-        <br>
+    </section>
 
-        <a href="/common-user">Back</a>
-
-    </main>
-    <!-- JavaScript -->
-    <script src="/scripts/nav.js" defer></script>
-    <script src="/scripts/theme.js" defer></script>
-    <script src="/scripts/message.js" defer></script>
-
-</body>
-
-</html>
+{% endblock %}
