@@ -1,4 +1,7 @@
+from sqlalchemy import func
+from database.models.stock import Stock
 from database.services.validation_service import ValidationService
+from database.services.product_service import ProductService
 
 
 class StockService:
@@ -12,6 +15,10 @@ class StockService:
         if user.role != "user":
             raise ValueError(
                     "Admin users cannot manage stock."
+            )
+        if stock is None:
+            raise ValueError(
+                    "Product not found."
             )
         if user.branch_id != stock.branch_id:
             raise ValueError(
@@ -32,6 +39,10 @@ class StockService:
         if user.role != "user":
             raise ValueError(
                     "Admin users cannot manage stock."
+            )
+        if stock is None:
+            raise ValueError(
+                    "Product not found."
             )
         if user.branch_id != stock.branch_id:
             raise ValueError(
@@ -71,3 +82,52 @@ class StockService:
             )
 
         return stock.quantity
+
+
+    @staticmethod
+    def check_user_branch(user):
+        if user is None:
+            raise ValueError(
+                    "User not found."
+            )
+        if user.role != "user":
+            raise ValueError(
+                    "Admin users cannot manage stock."
+            )
+        if user.branch_id is None:
+            raise ValueError(
+                    "User is not assigned to a branch."
+            )
+
+    @staticmethod
+    def find_stock(db, user, product_id):
+        # Always searches the user's own branch only
+        StockService.check_user_branch(user)
+        ValidationService.validate_product_id(product_id)
+        return (
+                db.query(Stock)
+                .filter(
+                    Stock.branch_id == user.branch_id,
+                    func.lower(Stock.product_id)
+                    == str(product_id).strip().lower()
+                )
+                .first()
+        )
+
+    @staticmethod
+    def get_or_create_stock(db, user, product_id):
+        StockService.check_user_branch(user)
+        product = ProductService.get_product(product_id)
+        stock = StockService.find_stock(
+                db,
+                user,
+                product["sku"]
+        )
+        if stock is None:
+            stock = Stock(
+                    branch_id=user.branch_id,
+                    product_id=product["sku"],
+                    quantity=0
+            )
+            db.add(stock)
+        return stock

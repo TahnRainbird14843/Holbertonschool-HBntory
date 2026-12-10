@@ -51,3 +51,14 @@ class ValidationService:
                     "User deleted."
             )
             return True
+
+
+    @staticmethod
+    def parse_quantity(value):
+  
+        try:
+            return int(str(value).strip())
+        except ValueError:
+            raise ValueError(
+                    "Quantity must be an integer."
+            )
