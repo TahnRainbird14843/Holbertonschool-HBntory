@@ -6,28 +6,28 @@ from database.models.stock import Stock
 
 def initialize_database():
     db = SessionLocal()
-    try:
-        if db.query(User).filter_by(username="admin").first():
-            print("Database already initialised")
-            return
 
-        canberra = Branch(name="Canberra")
-        melbourne = Branch(name="Melbourne")
-        db.add_all([canberra, melbourne])
-        db.commit()
+    canberra = Branch(name="Canberra")
 
-        admin_password = os.environ.get("ADMIN_PASSWORD", "ChangeMe123!")
-        db.add(User(
+    melbourne = Branch(name="Melbourne")
+
+    db.add_all([
+        canberra,
+        melbourne
+    ])
+
+    db.commit()
+
+    admin = User(
             username="admin",
-            password_hash=generate_password_hash(admin_password),
+            password_hash="password",
             role="admin",
             branch_id=None
     )
 
     db.add(admin)
     db.commit()
-
-    # Common users for testing, one per branch
+    
     canberra_user = User(
             username="canberra_user",
             password_hash="password",
@@ -60,15 +60,15 @@ def initialize_database():
             quantity=15
     )
 
-        db.add_all([
-            Stock(branch_id=canberra.id, product_id="P1001", quantity=20),
-            Stock(branch_id=melbourne.id, product_id="P1001", quantity=15),
-        ])
-        db.commit()
+    db.add_all([
+        stock_1,
+        stock_2
+    ])
 
-        print("Database initialized successfully")
-    finally:
-        db.close()
+    db.commit()
+
+    print("Database initialized successfully")
+
 
 
 if __name__ == "__main__":

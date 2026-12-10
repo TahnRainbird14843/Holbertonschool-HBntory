@@ -12,7 +12,7 @@ TIMEOUT_SECONDS = 3
 
 
 class ProductAPIError(Exception):
-    """API has returned something unexpected."""
+    """The Product API is slow, down or returned something unexpected."""
     pass
 
 

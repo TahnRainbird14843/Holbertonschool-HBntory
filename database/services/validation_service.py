@@ -55,7 +55,6 @@ class ValidationService:
 
     @staticmethod
     def parse_quantity(value):
-  
         try:
             return int(str(value).strip())
         except ValueError:
