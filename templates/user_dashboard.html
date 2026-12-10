@@ -1,18 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 
 <head>
-    <title>HBntory - {{ current_user.branch.name if current_user.branch else "Dashboard" }}</title>
+    <title>HBntory</title>
     <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
     <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
 </head>
 
-<body>
-    <!-- Header -->
+<body> <!-- Header -->
     <header>
         <nav class="navbar">
             <div class="company-name">
-                <a href="/common-user">HBntory</a>
+                <a href="#home">HBntory</a>
             </div>
             <div class="navigation-controls">
 
@@ -23,6 +22,14 @@
                     <span class="toggle__slider"></span>
                 </button>
 
+                <div id="messages"></div>
+
+                <!-- Message Bar -->
+
+                <input id="message" placeholder="Enter a message">
+                <button onclick="sendMessage()">Send</button>
+
+
                 <!-- Nav Button -->
                 <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
                     aria-label="Toggle navigation">
@@ -31,74 +38,42 @@
             </div>
 
             <!-- Nav Drop down list-->
-            <ul class="nav-list" id="navigation__popup">
-                <li class="nav"><a href="/common-user">Dashboard</a></li>
-                <li class="nav"><a href="/anon-user">Chat with us</a></li>
-                <li class="nav"><a href="/">Login</a></li>
+            <ul class="nav-list">
+                <li class="nav"><a href="#home">Home</a></li>
+                <li class="nav"><a href="./products.html">Products</a></li>
+                <li class="nav"><a href="./index.html">Chat with us</a></li>
+                <li class="nav"><a href="/login-page">Login</a></li>
+                </li>
             </ul>
         </nav>
     </header>
+    <main>
 
-    <!-- Main -->
-    <main class="dashboard" data-user-id="{{ current_user.id }}">
         <h1>Branch Dashboard</h1>
 
         <p>Welcome {{ current_user.username }}</p>
-
         {% if current_user.branch %}
-        <p>Branch: <strong>{{ current_user.branch.name }}</strong>. Changes on this page only apply to this branch.</p>
+        <p>Branch: {{ current_user.branch.name }}</p>
+        {% else %}
+        <p>You are not assigned to a branch. Ask an admin to assign you one.</p>
+        {% endif %}
 
-        <p id="result"></p>
-
-        <h2>Stock in {{ current_user.branch.name }}</h2>
         <ul>
-            {% for item in stock %}
-                {% if item.quantity > 0 %}
-                <li>
-                    Product {{ item.product_id }}
-                    Quantity: {{ item.quantity }}
-                </li>
-                {% endif %}
-            {% endfor %}
+            <li><a href="/branch-stock">View Stock</a></li>
+            <li><a href="/branch-stock">Add Stock</a></li>
+            <li><a href="/branch-stock">Update Stock</a></li>
         </ul>
 
-        <h2 id="add">Add Stock to {{ current_user.branch.name }}</h2>
-        <form id="add-form" action="/stock/add">
-            <select name="stock_id" required>
-                {% for item in stock %}
-                    <option value="{{ item.id }}">{{ item.product_id }}</option>
-                {% endfor %}
-            </select>
-            <input type="number" name="amount" min="1" placeholder="Amount" required>
-            <button type="submit">Add Stock</button>
+        <form action="/logout">
+            <button type="submit">
+                Logout
+            </button>
         </form>
-
-        <h2 id="remove">Remove Stock from {{ current_user.branch.name }}</h2>
-        <form id="remove-form" action="/stock/remove">
-            <select name="stock_id" required>
-                {% for item in stock %}
-                    <option value="{{ item.id }}">{{ item.product_id }}</option>
-                {% endfor %}
-            </select>
-            <input type="number" name="amount" min="1" placeholder="Amount" required>
-            <button type="submit">Remove Stock</button>
-        </form>
-
-        <h2>Check Quantity in {{ current_user.branch.name }}</h2>
-        <form id="check-form">
-            <input type="text" name="product_id" placeholder="Product ID" required>
-            <button type="submit">Check</button>
-        </form>
-
-        {% else %}
-        <p>You are not assigned to a branch yet. Ask an administrator to assign you to one.</p>
-        {% endif %}
     </main>
-
     <!-- JavaScript -->
     <script src="/scripts/nav.js" defer></script>
     <script src="/scripts/theme.js" defer></script>
-    <script src="/scripts/user_dash.js" defer></script>
+    <script src="/scripts/message.js" defer></script>
 </body>
 
 </html>

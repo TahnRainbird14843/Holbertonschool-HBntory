@@ -64,26 +64,23 @@
 
             <li>
 
-            {{ branch.name }}
+                {{ branch.name }}
 
-	    <a href="/branch/{{ branch.id }}">
-		    View
-	    </a>
-<<<<<<< HEAD
-=======
-
-            <form action="/delete-branch" method="POST">
->>>>>>> origin
-
+                <a href="/branch/{{ branch.id }}">
+                    View
+                </a>
                 <form action="/delete-branch" method="POST">
 
-                    <input type="hidden" name="branch_id" value="{{ branch.id }}">
 
-                    <button type="submit">
-                        Delete
-                    </button>
+                    <form action="/delete-branch" method="POST">
 
-                </form>
+                        <input type="hidden" name="branch_id" value="{{ branch.id }}">
+
+                        <button type="submit">
+                            Delete
+                        </button>
+
+                    </form>
 
             </li>
 

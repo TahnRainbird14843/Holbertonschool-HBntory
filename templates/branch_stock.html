@@ -8,12 +8,11 @@
 </head>
 
 <body>
-
     <!-- Header -->
     <header>
         <nav class="navbar">
             <div class="company-name">
-                <a href="#home">HBntory</a>
+                <a href="/common-user">HBntory</a>
             </div>
             <div class="navigation-controls">
 
@@ -24,14 +23,6 @@
                     <span class="toggle__slider"></span>
                 </button>
 
-                <div id="messages"></div>
-
-                <!-- Message Bar -->
-
-                <input id="message" placeholder="Enter a message">
-                <button onclick="sendMessage()">Send</button>
-
-
                 <!-- Nav Button -->
                 <button class="navigation__button" type="button" aria-expanded="false" aria-controls="navigation__popup"
                     aria-label="Toggle navigation">
@@ -40,18 +31,17 @@
             </div>
 
             <!-- Nav Drop down list-->
-            <ul class="nav-list">
-                <li class="nav"><a href="#home">Home</a></li>
-                <li class="nav"><a href="./products.html">Products</a></li>
-                <li class="nav"><a href="./index.html">Chat with us</a></li>
-                <li class="nav"><a href="/login-page">Login</a></li>
-                </li>
+            <ul class="nav-list" id="navigation__popup">
+                <li class="nav"><a href="/common-user">Dashboard</a></li>
+                <li class="nav"><a href="/anon-user">Chat with us</a></li>
+                <li class="nav"><a href="/">Login</a></li>
             </ul>
         </nav>
     </header>
-
     <!-- Main -->
     <main>
+
+
         <h1>Branch Stock</h1>
 
         <p>Welcome {{ current_user.username }}</p>
@@ -146,6 +136,7 @@
         <br>
 
         <a href="/common-user">Back</a>
+
     </main>
     <!-- JavaScript -->
     <script src="/scripts/nav.js" defer></script>
