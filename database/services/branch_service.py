@@ -1,4 +1,4 @@
-from models.branch import Branch
+from database.models.branch import Branch
 
 
 class BranchService:
@@ -11,11 +11,6 @@ class BranchService:
         return Branch(
                 name=name
         )
-
-    @staticmethod
-    def get_all_branches(db):
-        name=name
-    )
 
     @staticmethod
     def get_all_branches(db):
