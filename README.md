@@ -1,38 +1,272 @@
 [<img src="https://holbertonschool.com.au/wp-content/uploads/2023/02/Holberton-School.png">](https://holbertonschool.com.au/)
 
-# HBntory - 
+# HBntory
 
-## Project Objectives
+## Project Overview
 
+HBntory is an inventory management system that allows administrators to manage users and branches, while branch users manage stock assigned to their branch. The system include a Backoffice applciation, a Client Web Interface, a database layer, and a WebSocket communication.
 
-## Core
+---
+
+## Team Members
+
+- Tahn R 
+   - TahnRainbird14843
+- Kevin H
+   - iron-lotus1
+- Carma H
+   - 14835-create
+
+---
+
+## Architecture Summary
+
+HBntory consists of:
+
+- Cliet Web Interface
+- Backoffice Application
+- SQLite database
+- Websocket Communication Layer
+
+```text
+Client Interface
+        |
+    WebSocket
+        |
+    Backoffice
+        |
+     Database
+```
+
+---
+
+<details>
+<summary>Setup Instructions</summary>
+
+### Clone Repository
+
+```bash
+git clone <https://github.com/TahnRainbird14843/Holbertonschool-HBntory.git>
+cd Holbertonschool-HBntory
+```
+
+### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+</details>
+
+---
+
+<details>
+<summary>Running Each Service</summary>
+
+### Run Application
+
+```bash
+python run_app.py
+```
+
+### Run Backoffice
+
+```bash
+cd backoffice
+python web_api.py
+```
+
+</details>
+
+---
+
+<details>
+<summary>Database Initialization</summary>
+
+### Create Database
+
+```bash
+python database/init_db.py
+```
+
+### Verify Tables
+
+```bash
+sqlite3 database/inventory.db
+
+.tables
+```
+
+Expected tables:
+
+- users
+- branches
+- stock
+
+</details>
+
+---
+
+<details>
+<summary>Accessing Backoffice</summary>
+
+1. Start application.
+```bash
+python run_app.py
+```
+
+2. Open in browser:
+```text
+http://127.0.0.1:5000
+```
+
+3. Click Login.
+
+4. Login using an administrator account.
+
+Current administrator features:
+- View Users
+- Add Users
+- Assign Branches
+- Soft Delete Users
+- Restore Users
+- View Branches
+- Add Branches
+- Delete Branches
+- View Branch Details
+- Logout
+
+</details>
+
+---
+
+<details>
+<summary>Using Client Web Interface</summary>
+
+1. Open main page.
+2. Navigat through avalible pages.
+3. Authenticate using valid account.
+4. Access branch-specific functionality.
+
+</details>
+
+---
+
+## Main Technical Decisions
+
+- Flask used for Backoffice services.
+- SQLite used for database storage.
+- SQLAlchemt used as ORM.
+- JWT authentication used for session management.
+- Soft delete implemented for user accounts.
+- WebSockets selected for client communication
+- Branch-based access control for user permissions.
+
+---
+
+## Known Limitations
+
 - 
 
-## Features
-- 
+## Optional Features Implemented
 
-## Protocols Used
-- 
+- JWT authentication
+- User soft delete and restore
+- Branch assignment through drop down menu
+- Branch management interface
+- Branchd tail view
+- Admin dashboard
+- logout functionality
 
-## Technologies Used
-- 
+## Project Structure
 
-## Project File Table
-The following files are included in this project:
+<details>
+<summary>📁 backoffice</summary>
 
-| File | Description |
-| ---- | ----------- |
-|[]()| |
+```text
+backoffice/
+├── web_api.py
+├── common_user_routes.py
+└── admin_routes.py
+```
 
-## Project summary
+Contains:
+- Authentication routes
+- Admin dashboard
+- User management
+- Branch management
 
+</details>
 
-## Instructions
-1. 
+<details>
+<summary>📁 database</summary>
 
-## Challenges Faced
-Some hard challenges encountered during development includes:
-- 
+```text
+database/
+├── database.py
+├── init_db.py
+├── models/
+└── services/
+```
 
-## Future improvements
-- 
+Contains:
+- Database connection setup
+- SQLAlchemy models
+- Business logic services
+
+</details>
+
+<details>
+<summary>📁 database/models</summary>
+
+```text
+models/
+├── user.py
+├── branch.py
+└── stock.py
+```
+
+Contains:
+- User model
+- Branch model
+- Stock model
+
+</details>
+
+<details>
+<summary>📁 database/services</summary>
+
+```text
+services/
+├── user_service.py
+├── branch_service.py
+└── stock_service.py
+```
+
+Contains:
+- User operations
+- Branch operations
+- Stock operations
+
+</details>
+
+<details>
+<summary>📁 templates</summary>
+
+```text
+templates/
+├── main.html
+├── login.html
+├── admin.html
+├── users.html
+├── branches.html
+└── branch_details.html
+```
+
+Contains:
+- Frontend templates
+- Admin dashboard pages
+- User management pages
+- Branch management pages
+
+</details>
