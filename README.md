@@ -47,7 +47,10 @@ Client Interface
 
 ```bash
 git clone <https://github.com/TahnRainbird14843/Holbertonschool-HBntory.git>
-cd Holbertonschool-HBntory
+git clone https://github.com/hbtn-edu/hbntory-products-api.git
+cd hbntory-products-api
+docker compose up --build -d
+cd ../Holbertonschool-HBntory
 ```
 
 ### Install Dependencies
@@ -138,13 +141,38 @@ Current administrator features:
 
 </details>
 
+<details>
+<summary>Accessing Common User</summary>
+
+1. Start application.
+```bash
+python run_app.py
+```
+
+2. Open in browser:
+```text
+http://127.0.0.1:5000
+```
+
+3. Click Login.
+
+4. Login using an Common-user account.
+
+Current common-user features:
+- View stock from external API list
+- Add stock from external API list
+- Remove stock from external API list
+- Each user has there own branch that they are assigned to Canberra/Melbourne
+- Logout
+
+</details>
 ---
 
 <details>
 <summary>Using Client Web Interface</summary>
 
 1. Open main page.
-2. Navigat through avalible pages.
+2. Navigate through avalible pages.
 3. Authenticate using valid account.
 4. Access branch-specific functionality.
 
@@ -259,7 +287,10 @@ templates/
 ├── login.html
 ├── admin.html
 ├── users.html
+├── user_dashboard.py
+├── update_stock.py
 ├── branches.html
+├── branch_stock.py
 └── branch_details.html
 ```
 
