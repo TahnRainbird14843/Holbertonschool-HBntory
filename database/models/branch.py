@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
-from database.database import Base
+from database.database_vars import Base
 
 
 class Branch(Base):

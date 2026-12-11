@@ -1,4 +1,4 @@
-from database.database import engine, Base
+from database.database_vars import engine, Base
 from database.models.branch import Branch
 from database.models.user import User
 from database.models.stock import Stock

@@ -1,5 +1,5 @@
 from database.models.user import User
-from database.database import SessionLocal
+from database.database_vars import SessionLocal
 
 
 class UserService:
