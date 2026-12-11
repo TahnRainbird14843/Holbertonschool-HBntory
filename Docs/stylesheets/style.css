@@ -66,6 +66,26 @@ body {
     padding: 20px 40px;
 }
 
+/* Company logo */
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.navbar-logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.company-name span {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
 /* Company name */
 .company-name a {
     color: var(--navbar-text);
