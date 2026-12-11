@@ -63,10 +63,22 @@ pip install -r requirements.txt
 
 </details>
 
----
+Ensure to select at least one AI model when prompted
 
 <details>
 <summary>Running Each Service</summary>
+
+### Configure AI
+
+1. Run:
+```bash
+fcc-server
+```
+2. Create an API key at build.nvidia.com/settings/api-keys.
+3. Open the Admin UI URL from the server log.
+4. Open NVIDIA NIM in Providers, click Add Key, paste the key, and click Save. Leave MODEL on default
+5. Click Apply to save your selection
+
 
 ### Run Application
 
@@ -91,7 +103,9 @@ python web_api.py
 ### Create Database
 
 ```bash
-python database/init_db.py
+sqlite3 database/inventory.db
+python database/create_tables.py
+python database/initialize_database.py
 ```
 
 ### Verify Tables

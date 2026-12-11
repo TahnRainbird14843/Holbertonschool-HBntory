@@ -13,9 +13,9 @@ client = Client("http://127.0.0.1:8000/mcp")
 def anon():
     return render_template('index.html')
 
-async def call_client():
+async def call_client(message):
     async with client:
-        data = await client.call_tool("get_product_list")
+        data = await client.call_tool("get_product_list", {"message": message})
 
         return data
 
@@ -28,7 +28,8 @@ def chat(ws):
             if message is None:
                 break
 
-            #data = asyncio.run(call_client())
+            data = asyncio.run(call_client(message))
+            """
             data = {'products' : [
                 {'product_id': 1,
                  'name': 'Ducky 75% wireless',
@@ -37,6 +38,7 @@ def chat(ws):
                  'name': 'Panda rt 250',
                  'tags': ['monitor']}
             ]}
+            """
 
             constructed = str(message + ": Use the following data to complete the\
                               previous request. If there is not enough data do not\
