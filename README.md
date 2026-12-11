@@ -46,7 +46,7 @@ Client Interface
 ### Clone Repository
 
 ```bash
-git clone <https://github.com/TahnRainbird14843/Holbertonschool-HBntory.git>
+git clone https://github.com/TahnRainbird14843/Holbertonschool-HBntory.git
 cd Holbertonschool-HBntory
 ```
 
