@@ -19,4 +19,7 @@ def request_agent(message: str) -> str:
         }'
 
     r = requests.post(url, headers=header, data=data)
+
+    if r.status_code != 200:
+        return None
     return eval(r.text)["choices"][0]["message"]["content"]

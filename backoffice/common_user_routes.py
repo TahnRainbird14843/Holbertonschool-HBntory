@@ -1,5 +1,5 @@
 from flask import (Blueprint, request, jsonify)
-from database.database import SessionLocal
+from database.database_vars import SessionLocal
 from database.models.user import User
 from database.models.stock import Stock
 from database.models.user import User

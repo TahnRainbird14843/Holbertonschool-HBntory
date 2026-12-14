@@ -2,22 +2,24 @@ from flask_sock import Sock
 from flask import render_template, Blueprint
 import asyncio
 from fastmcp import Client
-from client_web.response_agent import request_agent
+from client_web.root_agent import run_local_agent_async
 
 end_user_page = Blueprint('end_user_page', 'HBntory')
 sock = Sock(end_user_page)
-client = Client("http://127.0.0.1:8000/mcp")
+client = Client('http://127.0.0.1:8000/mcp')
 
 
 @end_user_page.route('/anon-user')
 def anon():
     return render_template('index.html')
 
-async def call_client(message):
-    async with client:
-        data = await client.call_tool("get_product_list", {"message": message})
 
-        return data
+async def get_client_async(message):
+    async with client:
+        response = await client.call_tool("get_product_list", {"message": message})
+
+        return response
+
 
 @sock.route('/chat')
 def chat(ws):
@@ -28,25 +30,12 @@ def chat(ws):
             if message is None:
                 break
 
-            data = asyncio.run(call_client(message))
-            """
-            data = {'products' : [
-                {'product_id': 1,
-                 'name': 'Ducky 75% wireless',
-                 'tags': ['keyboard', 'wireless']},
-                {'product_id': 2,
-                 'name': 'Panda rt 250',
-                 'tags': ['monitor']}
-            ]}
-            """
+            response = asyncio.run(get_client_async(message))
 
-            constructed = str(message + ": Use the following data to complete the\
-                              previous request. If there is not enough data do not\
-                              make up data, instead response: Cannot complete request" + str(data))
-
-            response = request_agent(constructed)
-
-            print(response)
-            ws.send(response)
+            if response and response.content:
+                ws.send(response.content[0].text)
+            else:
+                ws.send("Your request could not be processed")
     finally:
         ws.close()
+
