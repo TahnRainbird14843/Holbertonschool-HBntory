@@ -2,7 +2,7 @@ from flask_sock import Sock
 from flask import render_template, Blueprint
 import asyncio
 from fastmcp import Client
-from client_web.root_agent import run_local_agent_async
+#from client_web.root_agent import run_local_agent_async
 
 end_user_page = Blueprint('end_user_page', 'HBntory')
 sock = Sock(end_user_page)
