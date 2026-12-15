@@ -1,6 +1,6 @@
 from database.models.user import User
 from database.database_vars import SessionLocal
-
+from werkzeug.security import generate_password_hash
 
 class UserService:
 
@@ -31,13 +31,13 @@ class UserService:
     @staticmethod
     def change_password(
             user,
-            password_hash
+            password
     ):
         if user is None:
             raise ValueError(
                     "User not found."
             )
-        user.password_hash = password_hash
+        user.password_hash = password_hash(password)
         return user
 
     @staticmethod
@@ -73,7 +73,7 @@ class UserService:
         db = SessionLocal()
         user = User(
                 username=username,
-                password_hash=password,
+                password_hash=generate_password_hash(password),
                 role=role
         )
         db.add(user)

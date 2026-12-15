@@ -2,6 +2,7 @@ from database.database_vars import SessionLocal
 from database.models.branch import Branch
 from database.models.user import User
 from database.models.stock import Stock
+from werkzeug.security import generate_password_hash
 
 
 def initialize_database():
@@ -20,7 +21,7 @@ def initialize_database():
 
     admin = User(
             username="admin",
-            password_hash="password",
+            password_hash=generate_password_hash("password"),
             role="admin",
             branch_id=None
     )
@@ -30,14 +31,14 @@ def initialize_database():
     
     canberra_user = User(
             username="canberra_user",
-            password_hash="password",
+            password_hash=generate_password_hash("password"),
             role="user",
             branch_id=canberra.id
     )
 
     melbourne_user = User(
             username="melbourne_user",
-            password_hash="password",
+            password_hash=generate_password_hash("password"),
             role="user",
             branch_id=melbourne.id
     )

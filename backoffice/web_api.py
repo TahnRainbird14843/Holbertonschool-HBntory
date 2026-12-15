@@ -488,7 +488,7 @@ def login():
             return redirect(url_for('backoffice_page.index'))
         if user.is_deleted:
             return redirect(url_for('backoffice_page.index'))
-        if user.password_hash == password:
+        if check_password_hash(user.password_hash, password):
             if user.role == 'admin':
                 resp = make_response(redirect(url_for('backoffice_page.admin')))
             else:
