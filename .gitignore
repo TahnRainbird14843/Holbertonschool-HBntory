@@ -1,7 +1,7 @@
 backoffice/__pycache__
 client_web/__pycache__
 .env
-
+.venv
 
 # Test files
 client_web/root_agent.py
