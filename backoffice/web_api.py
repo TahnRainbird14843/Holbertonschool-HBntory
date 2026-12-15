@@ -563,6 +563,11 @@ def login():
                 JWT_SECRET_KEY,
                 algorithm='HS256'
             )
-            resp.set_cookie('jwt_token', token)
+            resp.set_cookie(
+                'jwt_token',
+                token,
+                httponly=True, # JS cannot read this cookie
+                samesite='Lax' # blocks cross-site POST CSRF
+                )
             return resp
     return redirect(url_for('backoffice_page.index'))
