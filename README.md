@@ -188,9 +188,8 @@ Current common-user features:
 <summary>Using Client Web Interface</summary>
 
 1. Open main page.
-2. Navigate through avalible pages.
-3. Authenticate using valid account.
-4. Access branch-specific functionality.
+2. Navigate to the "Chat with us" page
+3. Request product details for a list of products/keywords seperated by commas.
 
 </details>
 

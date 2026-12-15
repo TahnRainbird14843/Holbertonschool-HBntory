@@ -18,7 +18,11 @@ def get_product_list(message: str):
     print("Agent called get_product_list")
     URL = "http://localhost:5001/api/v1/products"
 
-    r = requests.get(url=URL)
+    try:
+        r = requests.get(url=URL)
+    except BaseException:
+        return "Unable to connect to Product API."
+    
     r = r.json()['results']
 
     keywords = get_keywords(r, message)
