@@ -69,6 +69,12 @@
             </button>
 
         </form>
+	{% if error %}
+	<p class="error-message">
+	    {{ error }}
+	</p>
+	{% endif %}
+
 
         <ul>
             {% for user in users %}

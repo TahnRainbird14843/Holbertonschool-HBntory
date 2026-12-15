@@ -69,13 +69,26 @@ class UserService:
         )
 
     @staticmethod
-    def create_user(username, password, role):
+    def create_user(username, password, role, branch_id=None):
         db = SessionLocal()
+
+        existing_user = (
+                db.query(User)
+                .filter_by(username=username)
+                .first()
+        )
+
+        if existing_user:
+            raise ValueError(
+                    "Username already exists."
+            )
+
         user = User(
                 username=username,
                 password_hash=generate_password_hash(password),
                 role=role
         )
+
         db.add(user)
         db.commit()
         return user
