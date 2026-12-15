@@ -93,6 +93,13 @@ body {
 	margin-top: 10px;
 }
 
+/* Success message */
+.success-message {
+	color: green;
+	font-weight: bold;
+	margin-top: 10px;
+}
+
 /* Company name */
 .company-name a {
     color: var(--navbar-text);
