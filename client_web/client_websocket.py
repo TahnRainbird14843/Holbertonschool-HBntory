@@ -32,7 +32,9 @@ def chat(ws):
 
             response = asyncio.run(get_client_async(message))
 
-            if response and response.content:
+            if isinstance(response, str):
+                ws.send(response)
+            elif response and response.content:
                 ws.send(response.content[0].text)
             else:
                 ws.send("Your request could not be processed")
