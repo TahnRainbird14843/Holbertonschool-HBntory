@@ -2,6 +2,7 @@ from flask_sock import Sock
 from flask import render_template, Blueprint
 import asyncio
 from fastmcp import Client
+from time import sleep
 #from client_web.root_agent import run_local_agent_async
 
 end_user_page = Blueprint('end_user_page', 'HBntory')
@@ -31,6 +32,8 @@ def chat(ws):
                 break
 
             response = asyncio.run(get_client_async(message))
+
+            sleep(2)
 
             if isinstance(response, str):
                 ws.send(response)
