@@ -75,19 +75,76 @@
 	</p>
 	{% endif %}
 
+	{% if success %}
+	<p class="success-message">
+	    {{ success }}
+	</p>
+	{% endif %}
+
 
         <ul>
             {% for user in users %}
             <li>
                 {{ user.username }}
                 ({{ user.role }})
+		{% if user.branch_id %}
                 Branch: {{ user.branch_id }}
+		{% else %}
+		  Branch : None
+		{% endif %}
 
                 {% if user.is_deleted %}
                 <strong>[Deleted]</strong>
                 {% else %}
                 <strong>[Active]</strong>
                 {% endif %}
+
+		<form action="/change-user-branch" method="POST">
+
+			<input
+			    type="hidden"
+            		    name="user_id"
+                            value="{{ user.id }}"
+                        >
+
+                        <select name="branch_id">
+
+                            {% for branch in branches %}
+                            <option
+                                value="{{ branch.id }}"
+                                {% if user.branch_id == branch.id %}selected{% endif %}
+                            >
+                                {{ branch.name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <button type="submit">
+                          Update Branch
+                        </button>
+		</form>
+
+		<form action="/change-password" method="POST">
+
+			<input
+			    type="hidden"
+        		    name="user_id"
+        		    value="{{ user.id }}"
+    			>
+
+    			<input
+        		    type="password"
+        		    name="new_password"
+        		    placeholder="New Password"
+        		    required
+    			>
+
+    			<button type="submit">
+                          Change Password
+                        </button>
+
+		</form>
 
                 <form action="/delete-user" method="POST">
                     <input type="hidden" name="user_id" value="{{ user.id }}">
