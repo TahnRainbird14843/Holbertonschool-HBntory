@@ -86,6 +86,13 @@ body {
     font-weight: bold;
 }
 
+/* Error message */
+.error-message {
+	color: red;
+	font-weight: bold;
+	margin-top: 10px;
+}
+
 /* Company name */
 .company-name a {
     color: var(--navbar-text);
