@@ -235,6 +235,50 @@ def restore_user(current_user):
     finally:
         db.close()
 
+@backoffice_page.route('/change-user-branch', methods=['POST'])
+@token_required
+def change_user_branch(current_user):
+    if current_user.role != 'admin':
+        return redirect(url_for('backoffice_page.index'))
+    user_id = int(request.form['user_id'])
+    branch_id = int(request.form['branch_id'])
+    db = SessionLocal()
+    user = (
+            db.query(User)
+            .filter_by(id=user_id)
+            .first()
+    )
+    UserService.assign_branch(user, branch_id)
+    db.commit()
+    return redirect(url_for('backoffice_page.users'))
+
+@backoffice_page.route('/change-password', methods=['POST'])
+@token_required
+def change_password(current_user):
+    if current_user.role != 'admin':
+        return redirect(url_for('backoffice_page.index'))
+    user_id = int(request.form['user_id'])
+    new_password = request.form['new_password']
+    db = SessionLocal()
+    try:
+        user = (
+                db.query(User)
+                .filter_by(id=user_id)
+                .first()
+        )
+        UserService.change_password(user, new_password)
+        db.commit()
+        users = db.query(User).all()
+        branches = db.query(Branch).all()
+    finally:
+        db.close()
+    return render_template(
+            'users.html',
+            users=users,
+            branches=branches,
+            success='Password updated Successfully'
+    )
+
 @backoffice_page.route('/branches')
 @token_required
 def branches(current_user):
