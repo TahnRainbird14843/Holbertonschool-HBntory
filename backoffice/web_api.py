@@ -181,11 +181,25 @@ def add_user(current_user):
     username = request.form['username']
     password = request.form['password']
     role = request.form['role']
-    UserService.create_user(
-            username=username,
-            password=password,
-            role=role
-    )
+    try:
+        UserService.create_user(
+                username=username,
+                password=password,
+                role=role
+        )
+
+    except ValueError as e:
+        db = SessionLocal()
+        users = db.query(User).all()
+        branches = db.query(Branch).all()
+
+        return render_template(
+                'users.html',
+                users=users,
+                branches=branches,
+                error=str(e)
+        )
+
     return redirect(url_for('backoffice_page.users'))
 
 @backoffice_page.route('/delete-user', methods=['POST'])
