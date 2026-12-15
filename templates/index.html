@@ -5,6 +5,20 @@
     <title>HBntory</title>
     <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
     <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
+    <style>
+        .box {
+            padding: 20px;
+            border: 2px black solid;
+        }
+
+        #messages {
+            display: block;
+        }
+
+        #loading {
+            display: none;
+        }
+    </style>
 </head>
 
 <body>
@@ -41,9 +55,10 @@
         </nav>
     </header>
     <main>
-        <div><p id="response"></p></div>
-
-        <div id="messages"></div>
+        <div id="msg-box" class="box">
+            <div id="loading">Loading...</div>
+            <div id="messages"></div>
+        </div>
 
         <input id="message" placeholder="Enter a message">
         <button onclick="sendMessage()">Send</button>
