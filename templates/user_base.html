@@ -4,17 +4,19 @@
 <head>
     <title>{% block title %}HBntory{% endblock %}</title>
     <link rel="stylesheet" href="/stylesheets/style.css" type="text/css">
-    <link rel="stylesheet" href="/stylesheets/user.css" type="text/css">
     <link rel="icon" href="/Media/HB.jpg" type="jpg" sizes="32x32">
 </head>
 
 <body>
+   <!-- Header -->
     <header>
         <nav class="navbar">
             <div class="company-name">
                 <a href="/common-user">HBntory</a>
             </div>
             <div class="navigation-controls">
+
+                <!-- Light and dark mode -->
 
                 <button class="theme__button" type="button" id="theme-toggle" aria-label="Switch to dark mode"
                     aria-pressed="false">
@@ -29,40 +31,37 @@
             </div>
 
             <!-- Nav Drop down list-->
-            <ul class="nav-list">
+            <ul class="nav-list" id="navigation__popup">
                 <li class="nav"><a href="/common-user">Dashboard</a></li>
-                <li class="nav"><a href="/branch-stock">View Stock</a></li>
-                <li class="nav"><a href="/update-stock">Add / Update Stock</a></li>
-                <li class="nav"><a href="/logout">Logout</a></li>
+                <li class="nav"><a href="/anon-user">Chat with us</a></li>
+                <li class="nav"><a href="/">Login</a></li>
             </ul>
         </nav>
     </header>
 
-    <main class="page">
+    <main class="dashboard">
 
-        <div class="page-header">
-            <div>
-                <h1>{% block heading %}{% endblock %}</h1>
-                <p class="subtitle">Welcome {{ current_user.username }}</p>
-            </div>
+        <h1>{% block heading %}{% endblock %}</h1>
 
+        <p>
+            Welcome {{ current_user.username }} -
             {% if current_user.branch %}
-                <span class="branch-badge">Branch: {{ current_user.branch.name }}</span>
+                <strong>Branch: {{ current_user.branch.name }}</strong>
             {% else %}
-                <span class="branch-badge empty">No branch</span>
+                <strong>No branch</strong>
             {% endif %}
-        </div>
+        </p>
 
         {% if not current_user.branch %}
-            <p class="alert">You are not assigned to a branch. Ask an admin to assign you one.</p>
+            <p class="error-message">You are not assigned to a branch. Ask an admin to assign you one.</p>
         {% endif %}
 
         {% if error %}
-            <p class="alert">Error: {{ error }}</p>
+            <p class="error-message">Error: {{ error }}</p>
         {% endif %}
 
         {% if message %}
-            <p class="notice">{{ message }}</p>
+            <p class="success-message">{{ message }}</p>
         {% endif %}
 
         {% if warning %}

@@ -189,9 +189,10 @@ body {
     color: var(--color-red);
 }
 
-/* Common user dashboard (user_dashboard.html) */
+/* Common user pages and login (user_dashboard.html, branch_stock.html,
+   update_stock.html, login.html) */
 .dashboard {
-    max-width: 50rem;
+    max-width: 60rem;
     padding: 24px 40px;
     line-height: 1.5;
 }
@@ -212,6 +213,10 @@ body {
     padding-left: 24px;
 }
 
+.dashboard a {
+    color: var(--color-primary);
+}
+
 .dashboard form {
     display: flex;
     flex-wrap: wrap;
@@ -223,4 +228,57 @@ body {
 .dashboard button {
     font: inherit;
     padding: 6px 10px;
+}
+
+.dashboard input[type=text],
+.dashboard input[type=password] {
+    width: 13rem;
+}
+
+.dashboard input[type=number] {
+    width: 5.5rem;
+}
+
+.dashboard .warning {
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+/* Links under a page heading */
+.dashboard .links a {
+    margin-right: 16px;
+}
+
+/* Forms that sit on one line */
+.dashboard .form-line {
+    align-items: center;
+}
+
+/* Login form: fields stacked */
+.dashboard .login-form {
+    display: block;
+}
+
+.dashboard .login-form input[type=text],
+.dashboard .login-form input[type=password] {
+    width: 16rem;
+}
+
+/* Stock tables */
+.dashboard table {
+    border-collapse: collapse;
+    margin: 8px 0 16px;
+}
+
+.dashboard th,
+.dashboard td {
+    text-align: left;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--color-light-grey);
+    white-space: nowrap;
+}
+
+.dashboard th.num,
+.dashboard td.num {
+    text-align: right;
 }

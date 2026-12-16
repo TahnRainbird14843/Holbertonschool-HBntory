@@ -6,20 +6,12 @@
 
 {% block content %}
 
-    <div class="tiles">
+    <h2>What would you like to do?</h2>
 
-        <a class="tile" href="/branch-stock">
-            <h2>View Stock</h2>
-            <p>See the products currently in stock at your branch.</p>
-        </a>
-
-        <a class="tile" href="/update-stock">
-            <h2>Add / Update Stock</h2>
-            <p>Add new products or add and remove units at your branch.</p>
-        </a>
-
-    </div>
-
-    <a class="btn btn-secondary" href="/logout">Logout</a>
+    <ul>
+        <li><a href="/branch-stock">View Stock</a> - see the products in stock at your branch</li>
+        <li><a href="/update-stock">Add / Update Stock</a> - add products or add and remove units</li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
 
 {% endblock %}
