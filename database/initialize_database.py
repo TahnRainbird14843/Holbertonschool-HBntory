@@ -8,6 +8,8 @@ from werkzeug.security import generate_password_hash
 def initialize_database():
     """This adds the sample branches, users and stock to the database"""
     db = SessionLocal()
+    if db.query(Branch).first() or db.query(User).first():
+        return
 
     canberra = Branch(name="Canberra")
 
