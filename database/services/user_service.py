@@ -82,10 +82,13 @@ class UserService:
         )
 
     @staticmethod
-    def create_user(username, password, role, branch_id=None):
-        """This creates a user and sets a hashed password.
-        branch_id=None is accepted but doesnt save yet.
-        Error will occur if there is a username already taken
+    def create_user(username, password, role, branch_id, is_deleted=False):
+        """Create and commit a user with a hashed password.
+
+        branch_id is the branch to assign, or None for no branch.
+        is_deleted is accepted but not currently used.
+
+        Error is raised when The username is already taken.
         """
         db = SessionLocal()
 
@@ -103,7 +106,8 @@ class UserService:
         user = User(
                 username=username,
                 password_hash=generate_password_hash(password),
-                role=role
+                role=role,
+                branch_id=branch_id
         )
 
         db.add(user)

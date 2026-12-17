@@ -69,6 +69,9 @@ class StockService:
 
     @staticmethod
     def get_branch_stock(user, stock_items):
+        """Filters the stock_items to the USER's branch.
+        it doesn't record empty rows.
+        """
         if user is None:
             raise ValueError(
                     "User not found."
@@ -82,6 +85,9 @@ class StockService:
 
     @staticmethod
     def get_product_quantity(user, stock):
+        """Return the stock row's quantity if it is in the user's branch.
+        error is raised when USER is missing or stock is in a different branch
+        """
         if user is None:
             raise ValueError(
                     "user not found."
@@ -96,6 +102,7 @@ class StockService:
 
     @staticmethod
     def check_user_branch(user):
+        """Raise ValueError unless this is a common user with a branch."""
         if user is None:
             raise ValueError(
                     "User not found."
@@ -111,7 +118,10 @@ class StockService:
 
     @staticmethod
     def find_stock(db, user, product_id):
-        # Always searches the user's own branch only
+        """Return the user's branch stock row for a product, or None.
+
+        Always searches the user's own branch
+        """
         StockService.check_user_branch(user)
         ValidationService.validate_product_id(product_id)
         return (
@@ -123,11 +133,15 @@ class StockService:
                 )
                 .first()
         )
-# create_stock
-# Finds the product from the external Products API in ProductService.get_product(product_id)
-# 
+        
     @staticmethod
     def get_or_create_stock(db, user, product_id):
+        """This finds the total amount of the branch stock for the selected product.
+
+        the product is selected from the list in the Product API, and a New row will start at 0.
+
+        Error raised when the product is unkown and the Product API is unavailable
+        """
         StockService.check_user_branch(user)
         product = ProductService.get_product(product_id)
         stock = StockService.find_stock(
