@@ -37,7 +37,7 @@ class UserService:
             raise ValueError(
                     "User not found."
             )
-        user.password_hash = password_hash(password)
+        user.password_hash = generate_password_hash(password)
         return user
 
     @staticmethod
@@ -69,7 +69,7 @@ class UserService:
         )
 
     @staticmethod
-    def create_user(username, password, role, branch_id=None):
+    def create_user(username, password, role, branch_id, is_deleted=False):
         db = SessionLocal()
 
         existing_user = (
@@ -86,7 +86,8 @@ class UserService:
         user = User(
                 username=username,
                 password_hash=generate_password_hash(password),
-                role=role
+                role=role,
+                branch_id=branch_id
         )
 
         db.add(user)
