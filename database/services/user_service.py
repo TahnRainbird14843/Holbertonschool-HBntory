@@ -87,7 +87,8 @@ class UserService:
                 username=username,
                 password_hash=generate_password_hash(password),
                 role=role,
-                branch_id=branch_id
+                branch_id=branch_id,
+                is_deleted=is_deleted
         )
 
         db.add(user)
