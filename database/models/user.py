@@ -33,7 +33,7 @@ class User(Base):
     branch_id = Column(
             Integer,
             ForeignKey("branches.id"),
-            nullable=True
+            nullable=False
     )
 
     is_deleted = Column(

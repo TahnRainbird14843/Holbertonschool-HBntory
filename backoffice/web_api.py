@@ -163,7 +163,7 @@ def branch_details(current_user, branch_id):
         )
         users = (
                 db.query(User)
-                .filter_by(id=branch_id)
+                .filter_by(branch_id=branch_id)
                 .all()
         )
         return render_template(
@@ -189,6 +189,16 @@ def delete_branch(current_user):
                 .first()
         )
         if branch:
+            void_users = (
+                db.query(User)
+                .filter_by(branch_id=branch_id)
+            )
+            void_stock = (
+                db.query(Stock)
+                .filter_by(branch_id=branch_id)
+            )
+            db.delete_all(void_users)
+            db.delete_all(void_stock)
             db.delete(branch)
             db.commit()
 
@@ -205,15 +215,24 @@ def add_user(current_user):
     """
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
-    username = request.form['username']
-    password = request.form['password']
-    role = request.form['role']
+    username = request.form['username'].strip()
+    password = request.form['password'].strip()
     branch = request.form['branch_id']
+
     try:
+        if username == "admin":
+            raise ValueError("Protected Username")
+
+        if not branch:
+            raise ValueError("Must assign a branch to the user")
+
+        if not password:
+            raise ValueError("Invalid password")
+
         UserService.create_user(
                 username=username,
                 password=password,
-                role=role,
+                role='user',
                 branch_id=branch
         )
 
