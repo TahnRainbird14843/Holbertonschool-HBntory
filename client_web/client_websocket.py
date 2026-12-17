@@ -12,10 +12,14 @@ client = Client('http://127.0.0.1:8000/mcp')
 
 @end_user_page.route('/anon-user')
 def anon():
+    """This shows the chat page, the user does not need to log in"""
     return render_template('index.html')
 
 
 async def get_client_async(message):
+    """This gets the product list without using the AI.
+    It is not being used at the moment.
+    """
     async with client:
         response = await client.call_tool("get_product_list", {"message": message})
 
@@ -24,6 +28,9 @@ async def get_client_async(message):
 
 @sock.route('/chat')
 def chat(ws):
+    """This receives a message from the user and replies using the AI.
+    It keeps going until the user leaves the page.
+    """
     try:
         while True:
             message = ws.receive()
@@ -42,4 +49,3 @@ def chat(ws):
                 ws.send("Your request could not be processed")
     finally:
         ws.close()
-

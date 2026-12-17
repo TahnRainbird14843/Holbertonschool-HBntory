@@ -24,13 +24,20 @@ ADMIN_PASS = generate_password_hash('password')
 
 @backoffice_page.teardown_app_request
 def close_db_session(exception=None):
+    """Release the database session at the end of every request."""
     SessionLocal.remove()
 
 
 
 def token_required(f):
+    """Decorator that only lets logged in, non-deleted users reach a route.
+
+    Reads the JWT cookie, loads the matching user and passes it to the route
+    as the first argument. Redirects to the home page if any check fails.
+    """
     @wraps(f)
     def decorated(*args, **kwargs):
+        """Check the login cookie, then call the wrapped route."""
         token = request.cookies.get('jwt_token')
 
         if not token:
@@ -63,16 +70,19 @@ def token_required(f):
 
 @backoffice_page.route('/')
 def index():
+    """Takes you to the home page"""
     return render_template("main.html")
 
 @backoffice_page.route('/login-page')
 def login_page():
+    """Takes you to the login page"""
     return render_template('login.html')
 
 
 @backoffice_page.route('/admin')
 @token_required
 def admin(current_user):
+    """Show the admin dashboard (admin only)."""
     if current_user['role'] != "admin":
         print("get lost nerd")
         return redirect(url_for('backoffice_page.index'))
@@ -93,6 +103,7 @@ def admin(current_user):
 
 @backoffice_page.route('/logout')
 def logout():
+    """Clear the login cookie and return to the home page."""
     resp = make_response(
             redirect(url_for('backoffice_page.index'))
     )
@@ -106,6 +117,7 @@ def logout():
 @backoffice_page.route('/users')
 @token_required
 def users(current_user):
+    """Show the user management page (admin only)."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -123,6 +135,7 @@ def users(current_user):
 @backoffice_page.route('/add-branch', methods=['POST'])
 @token_required
 def add_branch(current_user):
+    """Create a branch from the submitted branch_name (admin only)."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     branch_name = request.form['branch_name']
@@ -138,6 +151,7 @@ def add_branch(current_user):
 @backoffice_page.route('/branch/<int:branch_id>')
 @token_required
 def branch_details(current_user, branch_id):
+    """Show the details page for one branch (admin only)."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -163,6 +177,7 @@ def branch_details(current_user, branch_id):
 @backoffice_page.route('/delete-branch', methods=['POST'])
 @token_required
 def delete_branch(current_user):
+    """Delete the submitted branch if it exists (admin only)."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     branch_id = int(request.form['branch_id'])
@@ -184,6 +199,10 @@ def delete_branch(current_user):
 @backoffice_page.route('/add-user', methods=['POST'])
 @token_required
 def add_user(current_user):
+    """Create a user from the submitted username, password and role.
+
+    Admin only. Shows the users page with an error if the username is taken.
+    """
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     username = request.form['username']
@@ -215,6 +234,7 @@ def add_user(current_user):
 @backoffice_page.route('/delete-user', methods=['POST'])
 @token_required
 def delete_user(current_user):
+    """Soft delete a user (admin only). Admins cannot delete themselves."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
@@ -230,6 +250,7 @@ def delete_user(current_user):
 @backoffice_page.route('/restore-user', methods=['POST'])
 @token_required
 def restore_user(current_user):
+    """Reactivate a soft deleted user (admin only)."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
@@ -245,6 +266,7 @@ def restore_user(current_user):
 @backoffice_page.route('/change-user-branch', methods=['POST'])
 @token_required
 def change_user_branch(current_user):
+    """Assign a user to the submitted branch (admin only)."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
@@ -262,6 +284,7 @@ def change_user_branch(current_user):
 @backoffice_page.route('/change-password', methods=['POST'])
 @token_required
 def change_password(current_user):
+    """Set a new password for a user (admin only)."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
@@ -289,6 +312,7 @@ def change_password(current_user):
 @backoffice_page.route('/branches')
 @token_required
 def branches(current_user):
+    """Show the branch management page (admin only)."""
     if current_user['role'] != 'admin':
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -305,6 +329,7 @@ def branches(current_user):
 @backoffice_page.route('/common-user')
 @token_required
 def user(current_user):
+    """Show the common user dashboard (common users only)."""
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
     return render_template(
@@ -349,6 +374,11 @@ def render_branch_stock(db, current_user, message=None, error=None,
 @backoffice_page.route('/branch-stock')
 @token_required
 def branch_stock(current_user):
+    """Show the products in stock at the user's branch.
+
+    An 'updated' product ID in the query string adds a message with that
+    product's current quantity.
+    """
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -377,6 +407,11 @@ def branch_stock(current_user):
 @backoffice_page.route('/update-stock')
 @token_required
 def update_stock(current_user):
+    """Show the page for adding products and adjusting quantities.
+
+    An 'updated' product ID in the query string adds a message with that
+    product's current quantity.
+    """
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -409,6 +444,12 @@ def update_stock(current_user):
 @backoffice_page.route('/add-stock', methods=['GET', 'POST'])
 @token_required
 def add_stock(current_user):
+    """Add units of a product to the user's branch.
+
+    The product must exist in the Product API; a stock row is created if the
+    branch has none. GET requests are redirected to the update page. Shows an
+    error with status 400 for invalid input or 503 if the API is unavailable.
+    """
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -456,6 +497,11 @@ def add_stock(current_user):
 @backoffice_page.route('/remove-stock', methods=['POST'])
 @token_required
 def remove_stock(current_user):
+    """Remove units of a product from the user's branch.
+
+    Shows an error with status 404 if the branch does not hold the product,
+    or 400 for invalid input or removing more than is in stock.
+    """
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -500,6 +546,7 @@ def remove_stock(current_user):
 @backoffice_page.route('/stock-quantity')
 @token_required
 def stock_quantity(current_user):
+    """Show how many units of one product the user's branch has."""
     if current_user.role != "user":
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -535,6 +582,11 @@ def stock_quantity(current_user):
 
 @backoffice_page.route('/login', methods=["POST", "GET"])
 def login():
+    """Check the submitted username and password and log the user in.
+
+    On success, sets a login cookie whose token lasts 60 minutes and redirects
+    to the dashboard for the user's role. Otherwise redirects to the home page.
+    """
 
     if request.method == "POST":
 

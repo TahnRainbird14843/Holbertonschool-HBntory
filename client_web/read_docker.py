@@ -35,6 +35,9 @@ def get_product_list(message: str):
 
 
 def prune_data(data, keywords):
+    """This keeps only the products that match the keywords.
+    It also removes the product details that are not needed.
+    """
     if keywords == None:
         return None
 
@@ -54,6 +57,9 @@ def prune_data(data, keywords):
 
 
 def get_keywords(data, message):
+    """This finds the words in the message that match a product tag.
+    Returns 'all' if the user asks for all products.
+    """
     tokens = message.split()
 
     if 'all' in tokens:
@@ -73,6 +79,10 @@ def get_keywords(data, message):
 
 
 def check_quantity(data):
+    """This adds the stock quantity to each product.
+    Products with a quantity of 0 are not included.
+    It matches using the stock ID, not the product_id.
+    """
     db = SessionLocal()
 
     result = db.query(Stock)

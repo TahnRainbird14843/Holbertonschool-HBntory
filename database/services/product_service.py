@@ -17,9 +17,13 @@ class ProductAPIError(Exception):
 
 
 class ProductService:
+    """Provides a list of functions that are used to look up products"""
 
     @staticmethod
     def get_product(product_id):
+        """This returns one product from the Product API.
+        Raises an error if the product does not exist, or if the API is down.
+        """
         ValidationService.validate_product_id(product_id)
         product_id = str(product_id).strip()
         try:
@@ -54,6 +58,10 @@ class ProductService:
 
     @staticmethod
     def get_catalog():
+        """This returns the ID and name of every product in the Product API.
+        The discontinued products are also included.
+        Raises an error if the API is down.
+        """
 
         catalog = {}
         offset = 0

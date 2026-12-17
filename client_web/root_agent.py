@@ -35,6 +35,9 @@ root_agent = LlmAgent(
 )
 
 def extract_final_text(event) -> str:
+    """This returns only the final answer from the AI.
+    The AI's thinking is removed from the text.
+    """
     if not event.is_final_response() or not event.content or not event.content.parts:
         return None
 
@@ -51,6 +54,9 @@ def extract_final_text(event) -> str:
 
 
 async def run_local_agent_async(message: str):
+    """This sends a message to the AI and returns the answer.
+    The AI does not remember any earlier messages.
+    """
     session_service = InMemorySessionService()
     # Ensure the session exists
     await session_service.create_session(app_name=APP_NAME, user_id=USER_ID, session_id=SESSION_ID)

@@ -11,6 +11,10 @@ import requests
 
 
 def request_agent(message: str) -> str:
+    """This sends a message to the local AI server and returns the reply.
+    Returns None if the request fails.
+    It is not being used at the moment.
+    """
     url = "http://127.0.0.1:8082/v1/chat/completions"
     header = {"Content-Type": "application/json"}
     data = '{\

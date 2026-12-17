@@ -5,13 +5,15 @@ from database.services.product_service import ProductService
 
 
 class StockService:
+    """Provides a list of functions that are used for the stock.
+    A user can only use the stock in their own branch.
+    """
 
     @staticmethod
     def add_stock(user, stock, amount):
-        """Increase the stock by the amount selected and then return the new value.
-
-        Error returned if there is a USER missing, stock is missing or in a different branch,
-        or the amount selected is not valid
+        """This adds an amount to the stock.
+        Raises an error if the user is missing or is an admin, if the stock is
+        missing or in another branch, or if the amount is not valid.
         """
         if user is None:
             raise ValueError(
@@ -37,10 +39,9 @@ class StockService:
 
     @staticmethod
     def remove_stock(user, stock, amount):
-        """Decrease the stock by the amount selected and then return the new value.
-
-        Error returned if there is a USER missing, stock is missing or in a different branch,
-        or the amount selected is not valid or if it became a negitive
+        """This removes an amount from the stock.
+        Raises the same errors as add_stock, and also if there is not enough
+        stock to remove.
         """
         if user is None:
             raise ValueError(
@@ -69,8 +70,9 @@ class StockService:
 
     @staticmethod
     def get_branch_stock(user, stock_items):
-        """Filters the stock_items to the USER's branch.
-        it doesn't record empty rows.
+        """This returns the stock in the user's branch.
+        Products with a quantity of 0 are not included.
+        Raises an error if the user is missing.
         """
         if user is None:
             raise ValueError(
@@ -85,8 +87,8 @@ class StockService:
 
     @staticmethod
     def get_product_quantity(user, stock):
-        """Return the stock row's quantity if it is in the user's branch.
-        error is raised when USER is missing or stock is in a different branch
+        """This returns the quantity of the stock.
+        Raises an error if the user is missing or it is in another branch.
         """
         if user is None:
             raise ValueError(
@@ -102,7 +104,9 @@ class StockService:
 
     @staticmethod
     def check_user_branch(user):
-        """Raise ValueError unless this is a common user with a branch."""
+        """This checks that the user is able to manage stock.
+        Raises an error if the user is missing, is an admin or has no branch.
+        """
         if user is None:
             raise ValueError(
                     "User not found."
@@ -118,10 +122,10 @@ class StockService:
 
     @staticmethod
     def find_stock(db, user, product_id):
-        """Return the user's branch stock row for a product, or None.
-
-        Always searches the user's own branch
+        """This finds a product in the user's branch, or None if not found.
+        Upper and lower case letters are treated the same.
         """
+        # Always searches the user's own branch only
         StockService.check_user_branch(user)
         ValidationService.validate_product_id(product_id)
         return (
@@ -133,14 +137,12 @@ class StockService:
                 )
                 .first()
         )
-        
+
     @staticmethod
     def get_or_create_stock(db, user, product_id):
-        """This finds the total amount of the branch stock for the selected product.
-
-        the product is selected from the list in the Product API, and a New row will start at 0.
-
-        Error raised when the product is unkown and the Product API is unavailable
+        """This finds a product in the user's branch.
+        If it is not there, it creates it with a quantity of 0.
+        Raises an error if the product does not exist in the Product API.
         """
         StockService.check_user_branch(user)
         product = ProductService.get_product(product_id)
@@ -157,3 +159,4 @@ class StockService:
             )
             db.add(stock)
         return stock
+        
