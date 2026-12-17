@@ -6,7 +6,7 @@ from werkzeug.security import generate_password_hash
 
 
 def initialize_database():
-        """This adds the sample branches, users and stock to the database"""
+    """This adds the sample branches, users and stock to the database"""
     db = SessionLocal()
 
     canberra = Branch(name="Canberra")
@@ -18,16 +18,6 @@ def initialize_database():
         melbourne
     ])
 
-    db.commit()
-
-    admin = User(
-            username="admin",
-            password_hash=generate_password_hash("password"),
-            role="admin",
-            branch_id=None
-    )
-
-    db.add(admin)
     db.commit()
     
     canberra_user = User(

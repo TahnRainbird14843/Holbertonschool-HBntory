@@ -22,6 +22,13 @@ JWT_SECRET_KEY = '93Uwi2WpuVFPN2OAY7Wbmm2Q8GGe4vMy'
 ADMIN_PASS = generate_password_hash('password')
 
 
+class AdminUser:
+    """The built-in admin. It is not stored in the users table."""
+    id = None
+    username = "admin"
+    role = "admin"
+
+
 @backoffice_page.teardown_app_request
 def close_db_session(exception=None):
     """Release the database session at the end of every request."""
@@ -63,7 +70,7 @@ def token_required(f):
 
         if current_user:
             return f(current_user, *args, **kwargs)
-        return f({'username': 'admin', 'role': 'admin'}, *args, **kwargs)
+        return f(AdminUser(), *args, **kwargs)
 
     return decorated
 
@@ -83,7 +90,7 @@ def login_page():
 @token_required
 def admin(current_user):
     """Show the admin dashboard (admin only)."""
-    if current_user['role'] != "admin":
+    if current_user.role != "admin":
         print("get lost nerd")
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
@@ -118,7 +125,7 @@ def logout():
 @token_required
 def users(current_user):
     """Show the user management page (admin only)."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
     try:
@@ -136,7 +143,7 @@ def users(current_user):
 @token_required
 def add_branch(current_user):
     """Create a branch from the submitted branch_name (admin only)."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     branch_name = request.form['branch_name']
     db = SessionLocal()
@@ -152,7 +159,7 @@ def add_branch(current_user):
 @token_required
 def branch_details(current_user, branch_id):
     """Show the details page for one branch (admin only)."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
     try:
@@ -178,7 +185,7 @@ def branch_details(current_user, branch_id):
 @token_required
 def delete_branch(current_user):
     """Delete the submitted branch if it exists (admin only)."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     branch_id = int(request.form['branch_id'])
     db = SessionLocal()
@@ -203,7 +210,7 @@ def add_user(current_user):
 
     Admin only. Shows the users page with an error if the username is taken.
     """
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     username = request.form['username']
     password = request.form['password']
@@ -235,7 +242,7 @@ def add_user(current_user):
 @token_required
 def delete_user(current_user):
     """Soft delete a user (admin only). Admins cannot delete themselves."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
     db = SessionLocal()
@@ -251,7 +258,7 @@ def delete_user(current_user):
 @token_required
 def restore_user(current_user):
     """Reactivate a soft deleted user (admin only)."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
     db = SessionLocal()
@@ -267,7 +274,7 @@ def restore_user(current_user):
 @token_required
 def change_user_branch(current_user):
     """Assign a user to the submitted branch (admin only)."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
     branch_id = int(request.form['branch_id'])
@@ -285,7 +292,7 @@ def change_user_branch(current_user):
 @token_required
 def change_password(current_user):
     """Set a new password for a user (admin only)."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     user_id = int(request.form['user_id'])
     new_password = request.form['new_password']
@@ -313,7 +320,7 @@ def change_password(current_user):
 @token_required
 def branches(current_user):
     """Show the branch management page (admin only)."""
-    if current_user['role'] != 'admin':
+    if current_user.role != 'admin':
         return redirect(url_for('backoffice_page.index'))
     db = SessionLocal()
     try:
@@ -621,7 +628,7 @@ def login():
             if user.is_deleted:
                 return redirect(url_for('backoffice_page.index'))
             if check_password_hash(user.password_hash, password):
-                resp = make_response(redirect(url_for('backoffice_page.user')))
+                resp = make_response(redirect(url_for('backoffice_page.admin' if user.role == 'admin' else 'backoffice_page.user')))
             token = jwt.encode(
                 {
                     'username':user.username,
