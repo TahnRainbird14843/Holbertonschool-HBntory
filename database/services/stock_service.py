@@ -8,6 +8,11 @@ class StockService:
 
     @staticmethod
     def add_stock(user, stock, amount):
+        """Increase the stock by the amount selected and then return the new value.
+
+        Error returned if there is a USER missing, stock is missing or in a different branch,
+        or the amount selected is not valid
+        """
         if user is None:
             raise ValueError(
                     "User not found."
@@ -32,6 +37,11 @@ class StockService:
 
     @staticmethod
     def remove_stock(user, stock, amount):
+        """Decrease the stock by the amount selected and then return the new value.
+
+        Error returned if there is a USER missing, stock is missing or in a different branch,
+        or the amount selected is not valid or if it became a negitive
+        """
         if user is None:
             raise ValueError(
                     "User not found."
@@ -113,7 +123,9 @@ class StockService:
                 )
                 .first()
         )
-
+# create_stock
+# Finds the product from the external Products API in ProductService.get_product(product_id)
+# 
     @staticmethod
     def get_or_create_stock(db, user, product_id):
         StockService.check_user_branch(user)
