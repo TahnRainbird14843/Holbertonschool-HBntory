@@ -53,6 +53,10 @@ docker compose up --build -d
 cd ../Holbertonschool-HBntory
 ```
 
+```bash
+python -m venv venv
+```
+
 ### Install Dependencies
 
 ```bash
